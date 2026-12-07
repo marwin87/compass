@@ -532,3 +532,106 @@ def test_generating_can_be_stopped_and_picked_up_again(
     expect(
         app.get_by_text(known(0, 3 * QUESTIONS))
     ).to_be_visible()  # the rest came later
+
+
+def test_the_note_of_a_question_opens_beside_it_and_keeps_the_place(
+    app: Page, api: httpx.Client, model: Fake
+) -> None:
+    title, body = unique("szuflada"), unique("treść-źródła")
+    add_note(api, title, body)
+    app.goto("/study")
+    app.get_by_role("button", name=T["study_generate"]).click()
+    expect(app.get_by_text(known(0))).to_be_visible()
+    app.get_by_role("button", name=T["study_open"]).click()
+    app.get_by_role("button", name=T["study_batch_start"]).click()
+
+    chip = T["study_note_chip"].format(title=title)
+    expect(app.get_by_role("button", name=chip)).to_have_count(
+        0
+    )  # not before answering
+    app.get_by_label("Dobra 0").check()
+    app.get_by_role("button", name=T["study_check"]).click()
+    app.get_by_role("button", name=chip).click()
+
+    drawer = app.get_by_label(T["study_drawer_label"])
+    expect(drawer.get_by_text(body)).to_be_visible()  # the note, rendered
+    expect(app.get_by_text("Pytanie 0?")).to_be_visible()  # the question stays
+    expect(app.get_by_text("Wyjaśnienie 0")).to_be_visible()
+
+    app.keyboard.press("Escape")
+    expect(drawer).to_be_hidden()
+    expect(app.get_by_role("button", name=chip)).to_be_focused()
+    expect(app.get_by_text("Pytanie 0?")).to_be_visible()
+
+
+def test_the_ai_tab_answers_about_a_checked_question_and_starts_over_on_the_next(
+    app: Page, api: httpx.Client, model: Fake
+) -> None:
+    add_note(api, unique("ai"), unique("treść"))
+    app.goto("/study")
+    app.get_by_role("button", name=T["study_generate"]).click()
+    expect(app.get_by_text(known(0))).to_be_visible()
+    app.get_by_role("button", name=T["study_open"]).click()
+    app.get_by_role("button", name=T["study_batch_start"]).click()
+
+    ask = app.get_by_role("button", name=T["study_ask_ai"])
+    expect(ask).to_have_count(0)  # before checking there is only the hint button
+    expect(app.get_by_role("button", name=T["study_hint_ai"])).to_be_visible()
+    app.get_by_label("Dobra 0").check()
+    app.get_by_role("button", name=T["study_check"]).click()
+    model.reply = "Bo tak działa wolumen."
+    ask.click()
+
+    drawer = app.get_by_label(T["study_drawer_label"])
+    expect(drawer.get_by_role("tab", name=T["study_ask_ai"])).to_have_attribute(
+        "aria-selected", "true"
+    )
+    box = drawer.get_by_label(T["study_ask_ph"])
+    box.fill("abc")  # letters typed here are not the question's keys
+    expect(app.get_by_label("Dobra 0")).to_be_checked()
+    box.fill("Dlaczego?")
+    drawer.get_by_role("button", name=T["study_ask_send"]).click()
+    expect(drawer.get_by_text("Bo tak działa wolumen.")).to_be_visible()
+    expect(drawer.get_by_text("Dlaczego?")).to_be_visible()
+
+    app.get_by_role("button", name=T["study_continue"]).click()
+    expect(app.get_by_text("Pytanie 1?")).to_be_visible()
+    expect(drawer.get_by_text("Bo tak działa wolumen.")).to_have_count(0)
+    expect(
+        drawer.get_by_text(T["study_ask_hint_note"])
+    ).to_be_visible()  # a new question: hints again
+
+
+def test_a_hint_before_checking_keeps_the_talk_and_adds_the_note_afterwards(
+    app: Page, api: httpx.Client, model: Fake
+) -> None:
+    title = unique("podpowiedź")
+    add_note(api, title, unique("treść"))
+    app.goto("/study")
+    app.get_by_role("button", name=T["study_generate"]).click()
+    expect(app.get_by_text(known(0))).to_be_visible()
+    app.get_by_role("button", name=T["study_open"]).click()
+    app.get_by_role("button", name=T["study_batch_start"]).click()
+
+    model.reply = "Pomyśl o cyklu życia kontenera."
+    model.requests.clear()
+    app.get_by_role("button", name=T["study_hint_ai"]).click()
+    drawer = app.get_by_label(T["study_drawer_label"])
+    expect(drawer.get_by_text(T["study_ask_hint_note"])).to_be_visible()
+    expect(drawer.get_by_role("tab", name=T["study_drawer_note"])).to_have_count(0)
+    drawer.get_by_role("button", name=T["study_hint_sug_1"]).click()
+    expect(drawer.get_by_text("Pomyśl o cyklu życia kontenera.")).to_be_visible()
+    (req,) = model.requests
+    system, user = (m["content"] for m in req["body"]["messages"])
+    assert (
+        "Give a hint" in system and "(right)" not in user and "Wyjaśnienie" not in user
+    )
+
+    app.get_by_label(
+        "Dobra 0"
+    ).check()  # the drawer stays open while the answer is checked
+    app.get_by_role("button", name=T["study_check"]).click()
+    expect(drawer.get_by_text("Pomyśl o cyklu życia kontenera.")).to_be_visible()
+    expect(drawer.get_by_text(T["study_ask_hint_note"])).to_have_count(0)
+    drawer.get_by_role("tab", name=T["study_drawer_note"]).click()
+    expect(drawer.get_by_text(title)).to_be_visible()

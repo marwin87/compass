@@ -286,11 +286,11 @@ None: no schema change, no data migration. Export/import files are unaffected.
 
 #### Automated
 
-- [ ] 1.1 Result carries note id/title; deleted note gives none
-- [ ] 1.2 Study page renders in both languages with the reader loaded
-- [ ] 1.3 Reader and notes page tests still pass after moving shared helpers
-- [ ] 1.4 i18n keys exist in both languages
-- [ ] 1.5 mypy (src and tests), ruff and the full pytest suite pass
+- [x] 1.1 Result carries note id/title; deleted note gives none
+- [x] 1.2 Study page renders in both languages with the reader loaded
+- [x] 1.3 Reader and notes page tests still pass after moving shared helpers
+- [x] 1.4 i18n keys exist in both languages
+- [x] 1.5 mypy (src and tests), ruff and the full pytest suite pass
 
 #### Manual
 
@@ -302,10 +302,10 @@ None: no schema change, no data migration. Export/import files are unaffected.
 
 #### Automated
 
-- [ ] 2.1 Ask endpoint sends note, options, right answers and explanation to the model
-- [ ] 2.2 Unknown card 404, AI errors mapped, input limits enforced, no secrets in errors
-- [ ] 2.3 Strings present in both languages
-- [ ] 2.4 mypy, ruff and the full pytest suite pass
+- [x] 2.1 Ask endpoint sends note, options, right answers and explanation to the model
+- [x] 2.2 Unknown card 404, AI errors mapped, input limits enforced, no secrets in errors
+- [x] 2.3 Strings present in both languages
+- [x] 2.4 mypy, ruff and the full pytest suite pass
 
 #### Manual
 
@@ -317,9 +317,9 @@ None: no schema change, no data migration. Export/import files are unaffected.
 
 #### Automated
 
-- [ ] 3.1 Hint prompt holds no right-answer marker and no explanation
-- [ ] 3.2 Full-mode prompt still holds them
-- [ ] 3.3 mypy, ruff and the full pytest suite pass
+- [x] 3.1 Hint prompt holds no right-answer marker and no explanation
+- [x] 3.2 Full-mode prompt still holds them
+- [x] 3.3 mypy, ruff and the full pytest suite pass
 
 #### Manual
 

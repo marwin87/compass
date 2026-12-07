@@ -74,6 +74,10 @@ class Result(BaseModel):
     correct: bool
     right: list[int]
     explanation: str
+    note_id: int | None = (
+        None  # the note the question came from; None when it is in the trash
+    )
+    note_title: str | None = None
 
 
 _ORDERED = (
@@ -246,7 +250,9 @@ def answer(card_id: int, choice: list[int]) -> Result | None:
     the card's `known` and say what was right. None: no such card."""
     with session() as conn, conn:
         row = conn.execute(
-            "SELECT correct, explanation FROM study_cards WHERE id = ?", (card_id,)
+            "SELECT c.correct, c.explanation, n.id, n.title FROM study_cards c "
+            "LEFT JOIN notes n ON n.id = c.note_id AND n.deleted_at IS NULL WHERE c.id = ?",
+            (card_id,),
         ).fetchone()
         if row is None:
             return None
@@ -255,7 +261,44 @@ def answer(card_id: int, choice: list[int]) -> Result | None:
         conn.execute(
             "UPDATE study_cards SET known = ? WHERE id = ?", (int(ok), card_id)
         )
-    return Result(correct=ok, right=right, explanation=row[1])
+    return Result(
+        correct=ok, right=right, explanation=row[1], note_id=row[2], note_title=row[3]
+    )
+
+
+class AskContext(BaseModel):
+    """What the model sees when the user asks about a question: the card and the note it came from."""
+
+    question: str
+    options: list[str]
+    correct: list[int]
+    explanation: str
+    note_title: str
+    note_body: str
+
+
+def ask_context(card_id: int, hint: bool = False) -> AskContext | None:
+    """The card with its note. With `hint` the right answers and the explanation are not even read (an
+    empty `correct` and `explanation`), so they cannot reach a prompt. None: no such card, or its
+    note is in the trash."""
+    secret = "'[]', ''" if hint else "c.correct, c.explanation"
+    with session() as conn:
+        row = conn.execute(
+            f"SELECT c.question, c.options, {secret}, n.title, n.body "
+            "FROM study_cards c JOIN notes n ON n.id = c.note_id AND n.deleted_at IS NULL "
+            "WHERE c.id = ?",
+            (card_id,),
+        ).fetchone()
+    if row is None:
+        return None
+    return AskContext(
+        question=row[0],
+        options=json.loads(row[1]),
+        correct=json.loads(row[2]),
+        explanation=row[3],
+        note_title=row[4],
+        note_body=row[5],
+    )
 
 
 def card_text(card_id: int) -> tuple[str, list[str], str] | None:

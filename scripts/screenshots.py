@@ -232,6 +232,17 @@ STUDY_TRANSLATED = {  # the one question the "Translate" shot shows
 }
 
 
+STUDY_HINT = (
+    "Think about what happens to the rows of the left table that have no partner on the right. "
+    "Your note lists three joins and says what each one keeps: which of them keeps every row of the left table?"
+)
+STUDY_WHY = (
+    "LEFT JOIN keeps every row of the left table and fills the columns of the right one with NULL where "
+    "there is no match. INNER JOIN would drop those rows, and FULL OUTER JOIN would also keep the "
+    "unmatched rows of the right table."
+)
+
+
 def study_cards(title: str) -> str:
     """The questions for a note; a note without hand-written ones gets one plain question (those
     categories only show their counts)."""
@@ -296,6 +307,12 @@ class FakeModel(BaseHTTPRequestHandler):
         ):  # study mode: questions for one note
             title = messages[-1]["content"].split("\n", 1)[0].removeprefix("# ")
             return self._reply(study_cards(title))
+        if system.startswith(
+            "You help a student"
+        ):  # study mode: a hint, or a talk after checking
+            return self._reply(
+                STUDY_HINT if "not answered it yet" in system else STUDY_WHY
+            )
         if system.startswith("Translate the study question"):
             asked = json.loads(messages[-1]["content"])
             same = asked["question"] == STUDY_SHOWN
@@ -504,10 +521,27 @@ def steps(page: Page, url: str) -> None:
     expect(page.get_by_text(STUDY_SHOWN)).to_be_visible()
     page.get_by_role("button", name="Translate PL→EN").click()
     expect(page.get_by_text(STUDY_TRANSLATED["question"])).to_be_visible()
+    # a hint before checking: the drawer opens with the AI tab only
+    page.get_by_role("button", name="AI hint").click()
+    drawer = page.get_by_label("Help panel for the question")
+    drawer.get_by_role("button", name="Point me in the right direction").click()
+    expect(drawer.get_by_text(STUDY_HINT)).to_be_visible()
+    shot(page, "study-hint")
+    page.keyboard.press("Escape")  # close the drawer for the plain question shot
+    expect(drawer).to_be_hidden()
     page.get_by_label("LEFT JOIN").check()  # the label also holds the key letter
     page.get_by_role("button", name="Check").click()
     expect(page.get_by_text(STUDY_TRANSLATED["explanation"])).to_be_visible()
     shot(page, "study-question")
+    # after checking: the note beside the question, then a talk about it
+    page.get_by_role("button", name="Note: SQL: JOIN w pigułce").click()
+    expect(drawer.get_by_text("LEFT JOIN — wszystkie z lewej")).to_be_visible()
+    shot(page, "study-note")
+    drawer.get_by_role("tab", name="Ask AI").click()
+    drawer.get_by_label("Ask about this question…").fill("Why is this answer right?")
+    drawer.get_by_role("button", name="Send").click()  # the talk goes on after the hint
+    expect(drawer.get_by_text(STUDY_WHY)).to_be_visible()
+    shot(page, "study-ask-ai")
 
     # settings
     page.goto("/settings")

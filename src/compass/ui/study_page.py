@@ -9,6 +9,7 @@ from collections.abc import Mapping
 
 from compass.ui import asset, core
 from compass.ui.page import COMMON_CSS, FAVICON_LINK, SHELL_CSS, fill
+from compass.ui.reader import READER_CSS, READER_PURE_JS, READER_UI_JS
 
 STUDY_CSS = asset("study.css")
 STUDY_JS = asset("study.js")
@@ -16,8 +17,10 @@ STUDY_JS = asset("study.js")
 STUDY_HTML = (
     asset("study.html")
     .replace("<!--FAVICON-->", FAVICON_LINK)
-    .replace("/*CSS*/", COMMON_CSS + SHELL_CSS + STUDY_CSS)
+    .replace("/*CSS*/", COMMON_CSS + SHELL_CSS + READER_CSS + STUDY_CSS)
     .replace("/*CORE*/", core.CORE_JS)
+    .replace("/*READER_PURE*/", READER_PURE_JS)
+    .replace("/*READER_UI*/", READER_UI_JS)
     .replace("/*STUDY_JS*/", STUDY_JS)
 )
 

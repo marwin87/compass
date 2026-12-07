@@ -65,6 +65,17 @@ def test_an_answer_is_right_only_when_the_chosen_set_is_the_right_set() -> None:
     assert study.answer(9999, [0]) is None
 
 
+def test_an_answer_names_its_note_until_the_note_is_trashed() -> None:
+    n = note("Docker – Volumes")
+    cards_for(n, 1)
+    (card,) = study.cards(1, 0)
+    got = study.answer(card.id, [0])
+    assert got and (got.note_id, got.note_title) == (n.id, "Docker – Volumes")
+    notes.delete_note(n.id)
+    gone = study.answer(card.id, [0])
+    assert gone and (gone.note_id, gone.note_title) == (None, None)
+
+
 def test_the_last_answer_decides_if_a_card_is_known() -> None:
     cards_for(note("a"), 2)
     first, second = study.cards(1, 0)

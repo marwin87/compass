@@ -2,61 +2,8 @@
 /*READER_PURE*/
 /*EDITOR_PURE*/
 
-// --- text helpers, used only to highlight matches (the server does the searching and ranking)
-const fold1 = (c) => (c.length > 1 ? c : c === "ł" || c === "Ł" ? "l" : c.normalize("NFD")[0].toLowerCase());
-const fold = (s) => Array.from(s).map(fold1).join("");
+// --- text helpers for highlighting (fold, dist, hlNodes) live in reader.pure.js, shared with the study page
 const words = (s) => fold(s).match(/[\p{L}\p{N}]+/gu) || [];
-const limitFor = (n) => (n < 4 ? 0 : n < 8 ? 1 : 2);
-
-function dist(a, b, k) {
-    // optimal string alignment; an adjacent swap is one edit
-    if (Math.abs(a.length - b.length) > k) return k + 1;
-    let before = null,
-        row = Array.from({length: b.length + 1}, (_, j) => j);
-    for (let i = 1; i <= a.length; i++) {
-        const cur = [i];
-        for (let j = 1; j <= b.length; j++) {
-            let v = Math.min(row[j] + 1, cur[j - 1] + 1, row[j - 1] + (a[i - 1] !== b[j - 1] ? 1 : 0));
-            if (before && i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1])
-                v = Math.min(v, before[j - 2] + 1);
-            cur[j] = v;
-        }
-        if (Math.min(...cur) > k) return k + 1;
-        before = row;
-        row = cur;
-    }
-    return row[b.length];
-}
-
-function hlNodes(text, tokens) {
-    // marks prefix and typo hits; builds text nodes, never HTML
-    const f = fold(text),
-        marks = [];
-    if (tokens.length)
-        for (const m of f.matchAll(/[\p{L}\p{N}]+/gu)) {
-            for (const t of tokens) {
-                const w = m[0],
-                    k = limitFor(t.length);
-                if (w === t || w.startsWith(t)) {
-                    marks.push([m.index, m.index + Math.min(t.length, w.length)]);
-                    break;
-                }
-                if (k && Math.abs(w.length - t.length) <= k && dist(t, w, k) <= k) {
-                    marks.push([m.index, m.index + w.length]);
-                    break;
-                }
-            }
-        }
-    const out = [];
-    let last = 0;
-    for (const [a, b] of marks) {
-        if (a < last) continue;
-        out.push(text.slice(last, a), h("mark", {}, text.slice(a, b)));
-        last = b;
-    }
-    out.push(text.slice(last));
-    return out;
-}
 
 function readTags(v) {
     // "SQL, Soft  Skills" -> ["soft skills", "sql"]; limits match the server

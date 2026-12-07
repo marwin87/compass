@@ -3,7 +3,7 @@ from collections import deque
 from typing import Literal
 
 from fastapi import APIRouter, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from compass import ai, api, settings
 from compass.notes import categories, study, summaries
@@ -133,6 +133,51 @@ def translate(
     except ai.AIError as problem:
         raise api.ai_error(problem) from None
     return Translated(question=q, options=translated, explanation=why_to)
+
+
+class Turn(BaseModel):
+    role: Literal["user", "assistant"]
+    text: str = Field(max_length=3000)
+
+
+class Ask(BaseModel):
+    question: str = Field(min_length=1, max_length=500)
+    history: list[Turn] = Field(
+        default_factory=list, max_length=6
+    )  # earlier turns, oldest first
+    hint: bool = (
+        False  # the question is not checked yet: the model gets no right answers
+    )
+
+
+class Asked(BaseModel):
+    answer: str
+
+
+@router.post("/cards/{card_id}/ask")
+def ask(card_id: int, body: Ask) -> Asked:
+    """An answer to the user's question about one study question, from its note. Nothing is saved: the
+    page keeps the few last turns and sends them back. The right answers go to the model unless `hint`
+    is set (the page sets it until the question is checked: then the model only guides). A plain `def`: runs in the threadpool."""
+    ctx = study.ask_context(card_id, body.hint)
+    if ctx is None:
+        raise api.not_found("Card")
+    try:
+        answer = ai.ask_about_card(
+            settings.current(),
+            title=ctx.note_title,
+            body=ctx.note_body,
+            question=ctx.question,
+            options=ctx.options,
+            right=ctx.correct,
+            explanation=ctx.explanation,
+            history=[(t.role, t.text) for t in body.history],
+            message=body.question.strip(),
+            hint=body.hint,
+        )
+    except ai.AIError as problem:
+        raise api.ai_error(problem) from None
+    return Asked(answer=answer)
 
 
 @router.post("/{category}/reset", status_code=204)

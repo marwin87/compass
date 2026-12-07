@@ -86,6 +86,8 @@ def test_the_server_grades_and_says_what_was_right(
         "correct": False,
         "right": right,
         "explanation": "Docker runs them.",
+        "note_id": 1,
+        "note_title": "T",
     }
     both = authed.post(
         f"/api/study/cards/{card['id']}/answer", json={"choice": right[::-1]}

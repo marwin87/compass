@@ -83,6 +83,7 @@ function drawSide() {
 }
 
 async function showHome() {
+    closeDrawer();
     state.page = "home";
     skeleton();
     try {
@@ -280,6 +281,7 @@ async function reset(/** @type {any} */ c, /** @type {number | null} */ batch) {
 // --- batches
 
 async function showBatches(/** @type {any} */ c) {
+    closeDrawer();
     state.cat = c;
     state.page = "batches";
     skeleton();
@@ -346,11 +348,138 @@ function run(/** @type {any[]} */ cards) {
 function nextCard(/** @type {number} */ step) {
     state.i += step;
     state.picked = [];
+    syncDrawer();
     state.tjob++;
     state.tr = null;
     state.swapped = false;
     aiBusy(null);
     drawCard();
+}
+
+// --- the drawer: the note a question came from and a talk with the AI about it, beside the question (it lives outside #stview, so a redraw of the question keeps it)
+/** @type {{open: boolean, id: number, want: number, note: any, status: string, opener: any, tab: string, chat: any, draft: string}} */
+const drawer = {open: false, id: 0, want: 0, note: null, status: "idle", opener: null, tab: "note", chat: null, draft: ""};
+const SUGGESTIONS = ["study_ask_sug_1", "study_ask_sug_2", "study_ask_sug_3"];
+const HINT_SUGGESTIONS = ["study_hint_sug_1", "study_hint_sug_2", "study_hint_sug_3"];
+
+const currentCard = () => state.run[state.i];
+
+function closeDrawer(/** @type {boolean} */ back = false) {
+    if (!drawer.open) return;
+    drawer.open = false;
+    $("#stdrawer").hidden = true;
+    $("#app").classList.remove("drawer");
+    if (back && drawer.opener?.isConnected) drawer.opener.focus();
+}
+$("#sdclose").onclick = () => closeDrawer(true);
+
+// The AI tab works on any question of a run: before checking it only gives hints (the server then sends no right answers to the model).
+const canAsk = () => AI_READY && state.page === "session" && !!currentCard();
+const hinting = () => !state.results.has(currentCard().id);
+
+function drawTabs() {
+    const tab = (/** @type {string} */ id, /** @type {string} */ ic, /** @type {string} */ label) =>
+        h("button", {type: "button", role: "tab", class: "sdtab", id: "sdtab-" + id, "aria-selected": String(drawer.tab === id), onclick: () => ((drawer.tab = id), drawDrawer(), $("#sdtab-" + id).focus())}, icon(ic, 15), label);
+    $("#sdtabs").replaceChildren(...(drawer.want ? [tab("note", "file", tr("study_drawer_note"))] : []), ...(canAsk() ? [tab("ai", "spark", tr("study_ask_ai"))] : []));
+    $("#sdbody").setAttribute("aria-labelledby", "sdtab-" + drawer.tab);
+}
+
+function drawDrawer() {
+    if (drawer.tab === "note" && !drawer.want) drawer.tab = "ai"; // the note is known once the question is checked
+    if (drawer.tab === "ai" && !canAsk()) {
+        if (!drawer.want) return closeDrawer();
+        drawer.tab = "note";
+    }
+    drawTabs();
+    const body = $("#sdbody");
+    if (drawer.tab === "ai") return drawAsk(body);
+    if (drawer.id !== drawer.want || drawer.status === "idle") return void loadNote(drawer.want); // the note of the question the drawer was opened for
+    if (drawer.status === "loading") body.replaceChildren(sk("100%", 20, "pill"), sk("100%", 20, "pill"), sk("70%", 20, "pill"));
+    else if (drawer.status === "error") body.replaceChildren(h("p", {class: "err", role: "alert"}, tr("study_note_failed"), " ", btn(tr("retry"), "", () => loadNote(drawer.id))));
+    else if (drawer.note) body.replaceChildren(h("h3", {class: "sdtitle"}, drawer.note.title), readerBody(drawer.note, [], undefined));
+}
+
+async function loadNote(/** @type {number} */ id) {
+    drawer.id = id;
+    drawer.status = "loading";
+    drawDrawer();
+    try {
+        const note = await getJson("/api/notes/" + id);
+        if (drawer.id !== id) return; // another note was asked for meanwhile
+        drawer.note = note;
+        drawer.status = "done";
+    } catch {
+        if (drawer.id !== id) return;
+        drawer.status = "error";
+    }
+    drawDrawer();
+}
+
+function openDrawer(/** @type {string} */ tab, /** @type {any} */ opener, /** @type {number} */ noteId) {
+    drawer.open = true;
+    drawer.opener = opener;
+    drawer.tab = tab;
+    $("#stdrawer").hidden = false;
+    $("#app").classList.add("drawer");
+    drawer.want = noteId;
+    drawDrawer();
+    $("#sdtab-" + tab)?.focus();
+}
+
+// Another question: the talk belongs to one question, so it starts again; the note stays.
+function syncDrawer() {
+    drawer.chat = null;
+    drawer.draft = "";
+    const card = currentCard();
+    drawer.want = (card && state.results.get(card.id)?.note_id) || 0; // an unchecked question shows no note
+    if (drawer.open) drawDrawer();
+}
+
+// --- asking the AI about the checked question (nothing is saved; the last turns are sent back with every message)
+function drawAsk(/** @type {HTMLElement} */ body) {
+    const card = currentCard();
+    if (!drawer.chat || drawer.chat.card !== card.id) drawer.chat = {card: card.id, msgs: [], busy: false, err: ""};
+    const chat = drawer.chat;
+    const input = h("input", {type: "text", class: "sdinput", maxlength: 500, autocomplete: "off", placeholder: tr("study_ask_ph"), "aria-label": tr("study_ask_ph"), value: drawer.draft, disabled: chat.busy});
+    input.oninput = () => (drawer.draft = input.value);
+    const send = h("button", {type: "submit", class: "btn primary", disabled: chat.busy}, tr("study_ask_send"));
+    const form = h("form", {class: "sdform", onsubmit: (/** @type {Event} */ e) => (e.preventDefault(), sendAsk(input.value))}, input, send);
+    const msgs = chat.msgs.map((/** @type {any} */ m) => h("div", {class: "sdmsg " + (m.role === "user" ? "u" : "a")}, m.text.split(/\n{2,}/).map((/** @type {string} */ para) => h("p", null, para))));
+    if (chat.busy) msgs.push(h("div", {class: "sdmsg a", role: "status"}, tr("study_ask_thinking")));
+    if (chat.err) msgs.push(h("div", {class: "err", role: "alert"}, chat.err, " ", btn(tr("retry"), "", () => sendAsk(chat.last))));
+    const hint = hinting();
+    const note = hint ? h("p", {class: "sdhint muted"}, tr("study_ask_hint_note")) : null;
+    const sug = chat.msgs.length || chat.busy ? null : h("div", {class: "sdsug"}, (hint ? HINT_SUGGESTIONS : SUGGESTIONS).map((k) => h("button", {type: "button", class: "btn", onclick: () => sendAsk(tr(k))}, tr(k))));
+    body.replaceChildren(h("div", {class: "sdai"}, h("div", {class: "sdmsgs"}, note, sug, msgs), form));
+    body.scrollTop = body.scrollHeight;
+    if (!chat.busy && document.activeElement === document.body) input.focus();
+}
+
+async function sendAsk(/** @type {string} */ text) {
+    const chat = drawer.chat;
+    text = text.trim();
+    if (!chat || chat.busy || !text) return;
+    const card = currentCard();
+    const retry = !!chat.err && text === chat.last; // the same message again: it is already in the list
+    chat.err = "";
+    if (!retry) chat.msgs.push({role: "user", text});
+    const history = chat.msgs.slice(0, -1).slice(-6).map((/** @type {any} */ m) => ({role: m.role, text: m.text})); // the turns before this message
+    chat.last = text;
+    chat.busy = true;
+    drawer.draft = "";
+    drawDrawer();
+    let reply = "";
+    try {
+        const r = await api("/api/study/cards/" + card.id + "/ask", json("POST", {question: text, history, hint: !state.results.has(card.id)}));
+        if (r.ok) reply = (await r.json()).answer;
+        else chat.err = tr(AI_ERRORS[((await r.json().catch(() => ({}))).detail || {}).code] || "ai_err_failed");
+    } catch (e) {
+        if (e.message === "not authenticated") return;
+        chat.err = tr("ai_err_failed");
+    }
+    chat.busy = false;
+    if (reply) chat.msgs.push({role: "assistant", text: reply});
+    if (drawer.chat === chat && drawer.open) drawDrawer();
 }
 
 // --- translating a question (the same strip button as on a note; nothing is saved)
@@ -420,6 +549,21 @@ const flag = (/** @type {any} */ res, /** @type {number} */ k) =>
           : null;
 
 const LETTERS = "ABCDEF";
+
+// Before the question is checked: a hint from the AI (it is not told the right answer).
+function hintChip() {
+    if (!AI_READY) return null;
+    const b = h("button", {type: "button", class: "btn qnote aibtn", "aria-expanded": drawer.open && drawer.tab === "ai" ? "true" : "false", onclick: () => openDrawer("ai", b, 0)}, icon("spark", 15), tr("study_hint_ai"));
+    return h("div", {class: "qnotes"}, b);
+}
+
+// The note the question came from; it opens in the drawer, the question stays where it is.
+function noteChip(/** @type {any} */ res) {
+    const chip = h("button", {type: "button", class: "btn qnote", "aria-expanded": drawer.open && drawer.tab === "note" && drawer.id === res.note_id ? "true" : "false", onclick: () => openDrawer("note", chip, res.note_id)}, icon("file", 15), tr("study_note_chip", {title: res.note_title}));
+    if (!canAsk()) return chip;
+    const ask = h("button", {type: "button", class: "btn qnote aibtn", "aria-expanded": drawer.open && drawer.tab === "ai" ? "true" : "false", onclick: () => openDrawer("ai", ask, res.note_id)}, icon("spark", 15), tr("study_ask_ai"));
+    return h("div", {class: "qnotes"}, chip, ask);
+}
 
 // The run as one bar: a segment per question (green right, red wrong, blue now); a click jumps there.
 function progressBar() {
@@ -492,8 +636,9 @@ function drawCard() {
                       {class: "qres " + (res.correct ? "ok" : "bad"), role: "status"},
                       h("strong", null, tr(res.correct ? "study_right" : "study_wrong")),
                       res.explanation ? h("p", null, h("span", {class: "qlabel"}, tr("study_explanation")), h("br"), (t && t.why) || res.explanation) : null,
+                      res.note_id ? noteChip(res) : null,
                   )
-                : null,
+                : hintChip(),
             h("div", {class: "qfoot"}, prev, res ? null : btn(tr(last ? "study_finish" : "study_skip"), "ghost", () => nextCard(1)), h("span", {class: "grow"}), h("small", {class: "qkeys"}, tr(res ? "study_keys_next" : "study_keys")), res ? next : check),
         ),
     );
@@ -501,6 +646,8 @@ function drawCard() {
 }
 
 document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && drawer.open && !document.querySelector("dialog[open]")) return void closeDrawer(true);
+    if (/** @type {Element} */ (e.target)?.closest?.("#stdrawer")) return; // keys typed in the drawer are not the question's
     if (state.page !== "session" || !state.keys || e.ctrlKey || e.metaKey || e.altKey || e.repeat || document.querySelector("dialog[open]") || aiBlocked()) return;
     if (e.key === "Enter") {
         if (/** @type {Element} */ (document.activeElement)?.closest("button, a")) return; // it presses that button itself
@@ -531,6 +678,10 @@ async function answer(/** @type {any} */ card, /** @type {number[]} */ choice) {
     card.known = res.correct;
     state.results.set(card.id, {...res, choice});
     drawCard();
+    if (drawer.open) {
+        drawer.want = res.note_id || 0; // the note tab appears, the talk goes on
+        drawDrawer();
+    }
     if (state.tr && state.tr.state === "done") translateCard(card, true); // the explanation too, quietly
 }
 
@@ -549,6 +700,7 @@ function reviewRow(/** @type {any} */ card) {
 }
 
 function drawSummary() {
+    closeDrawer();
     state.keys = null;
     const missed = state.all.filter((c) => !c.known);
     const known = state.all.length - missed.length;

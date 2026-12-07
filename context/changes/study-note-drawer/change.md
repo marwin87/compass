@@ -1,7 +1,7 @@
 ---
 change_id: study-note-drawer
 title: Study mode drawer — source note and "Ask AI" about a question
-status: planned
+status: implementing
 created: 2026-12-07
 updated: 2026-12-07
 ---

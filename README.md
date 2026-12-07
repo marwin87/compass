@@ -6,7 +6,7 @@
 **Compass is an AI-powered** personal knowledge base that keeps all your notes in one place. Find anything in seconds with just a few keystrokes, or ask AI questions and get answers grounded in your own notes, with clear references to the sources it used. Each Compass instance is dedicated to a single user.
 
 - **Chat with your notes:** ask in plain language; the answer is written only from your notes and marks each statement with a numbered citation like `[1]`; the numbers match the **Sources** list under the answer, and clicking one opens that note. This is retrieval-augmented generation (RAG), described in [How the AI works](#how-the-ai-works).
-- **AI that stays optional:** translate a note PL↔EN, summarize it, see the notes closest to it in meaning, study from your notes with multiple-choice questions, and turn a Word file, a PDF, a text file or an image (photo, screenshot, scan) into notes with a suggested category and tags. All of it is off by default; with AI off the app looks and works exactly as without it.
+- **AI that stays optional:** translate a note PL↔EN, summarize it, see the notes closest to it in meaning, study from your notes with multiple-choice questions (with the source note and an AI hint or explanation beside each question), and turn a Word file, a PDF, a text file or an image (photo, screenshot, scan) into notes with a suggested category and tags. All of it is off by default; with AI off the app looks and works exactly as without it.
 - **Your models, your choice:** OpenRouter or a local, OpenAI-compatible server (Ollama, LM Studio). With a local model your notes never leave the machine.
 - **A Trash, not a delete button:** a deleted note waits in the Trash (side panel) until you restore it, delete it for good or the Trash empties itself after a set number of days. AI never sees what is in it.
 - **Fast, forgiving search:** results ranked by relevance (exact tag, then title, then body); typos and missing Polish letters are forgiven (`zlozonosc` finds "złożoność").
@@ -55,6 +55,23 @@ Status: early development (see `context/foundation/roadmap.md` and `context/foun
     <td align="center" valign="top" width="50%">
       <a href="docs/screenshots/study-question.png"><img src="docs/screenshots/study-question.png" alt="Study mode: a translated multiple-choice question, answered, with the explanation" width="100%"></a><br>
       <sub><b>A question, translated, checked, with the explanation</b></sub>
+    </td>
+  </tr>
+</table>
+
+<table>
+  <tr>
+    <td align="center" valign="top" width="33%">
+      <a href="docs/screenshots/study-hint.png"><img src="docs/screenshots/study-hint.png" alt="Study mode: an AI hint before checking, which guides without naming the answer" width="100%"></a><br>
+      <sub><b>AI hint before you answer: it guides, it does not tell</b></sub>
+    </td>
+    <td align="center" valign="top" width="33%">
+      <a href="docs/screenshots/study-note.png"><img src="docs/screenshots/study-note.png" alt="Study mode: the source note opened in a drawer beside the question" width="100%"></a><br>
+      <sub><b>The source note beside the question, nothing lost</b></sub>
+    </td>
+    <td align="center" valign="top" width="33%">
+      <a href="docs/screenshots/study-ask-ai.png"><img src="docs/screenshots/study-ask-ai.png" alt="Study mode: asking the AI why an answer is right, in the same conversation as the hint" width="100%"></a><br>
+      <sub><b>Ask the AI about a question, grounded in your note</b></sub>
     </td>
   </tr>
 </table>

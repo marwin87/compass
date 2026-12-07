@@ -839,3 +839,182 @@ main {
     margin-top: 12px;
 }
 
+
+.qnote {
+    margin-top: 10px;
+    max-width: 100%;
+}
+
+.qnote > :last-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.stdrawer {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 420px;
+    max-width: 100%;
+    display: flex;
+    flex-direction: column;
+    background: var(--panel);
+    border-left: 1px solid var(--line);
+    box-shadow: var(--shadow);
+    z-index: 25;
+}
+
+.stdrawer[hidden] {
+    display: none;
+}
+
+.sdhead {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 10px 0 12px;
+    border-bottom: 1px solid var(--line);
+}
+
+.sdtabs {
+    display: flex;
+    gap: 4px;
+}
+
+.sdtab {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 12px;
+    font: inherit;
+    color: var(--muted);
+    background: none;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    cursor: pointer;
+}
+
+.sdtab[aria-selected="true"] {
+    color: var(--ink);
+    border-color: var(--accent);
+}
+
+.sdbody {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    padding: 16px;
+}
+
+.sdtitle {
+    margin: 0 0 10px;
+    font-size: 17px;
+}
+
+#app.drawer main {
+    margin-right: 420px;
+}
+
+@media (max-width: 900px) {
+    .stdrawer {
+        top: auto;
+        left: 0;
+        width: auto;
+        height: 80vh;
+        border-left: 0;
+        border-top: 1px solid var(--line);
+        border-radius: 16px 16px 0 0;
+    }
+
+    #app.drawer main {
+        margin-right: 0;
+        padding-bottom: 80vh;
+    }
+}
+
+.qnotes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.qnotes .qnote {
+    margin-top: 0;
+}
+
+.sdai {
+    display: flex;
+    flex-direction: column;
+    min-height: 100%;
+    gap: 12px;
+}
+
+.sdmsgs {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.sdsug {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.sdmsg {
+    max-width: 92%;
+    padding: 9px 12px;
+    border-radius: 12px;
+    overflow-wrap: anywhere;
+}
+
+.sdmsg p {
+    margin: 0 0 8px;
+}
+
+.sdmsg p:last-child {
+    margin: 0;
+}
+
+.sdmsg.u {
+    align-self: flex-end;
+    background: var(--accent-soft);
+}
+
+.sdmsg.a {
+    background: var(--raise);
+}
+
+.sdform {
+    position: sticky;
+    bottom: -16px;
+    display: flex;
+    gap: 8px;
+    padding: 10px 0 16px;
+    background: var(--panel);
+}
+
+.sdinput {
+    flex: 1;
+    min-width: 0;
+    padding: 9px 12px;
+    font: inherit;
+    color: var(--ink);
+    background: var(--raise);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+}
+
+.sdhint {
+    margin: 0;
+    font-size: 13px;
+    padding: 8px 10px;
+    border: 1px dashed var(--line);
+    border-radius: 10px;
+}

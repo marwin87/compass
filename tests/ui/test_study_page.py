@@ -122,3 +122,12 @@ def test_generating_can_be_stopped_from_the_page() -> None:
     page = render_study("en")
     assert 'tr("study_stop")' in page and "/api/study/stop?run=" in page
     assert "AbortController" in page and "signal: ctrl.signal" in page
+
+
+def test_the_page_carries_the_note_reader_and_the_drawer() -> None:
+    page = render_study("en")
+    assert "function mdBlocks" in page and "function readerBody" in page
+    assert (
+        "function hlNodes" in page
+    )  # the reader's highlighter, shared with the notes page
+    assert 'id="stdrawer"' in page and STRINGS["en"]["study_drawer_close"] in page
