@@ -1,0 +1,116 @@
+from typing import Literal
+
+from fastapi import APIRouter, HTTPException
+from pydantic import BaseModel
+
+from compass import ai, api, settings
+from compass.notes import categories, study, summaries
+
+router = APIRouter(prefix="/api/study")
+
+
+class Generated(BaseModel):
+    added: int  # cards written
+    failed: int  # notes the model could not write cards for (they keep what they had)
+
+
+class Translated(BaseModel):
+    question: str
+    options: list[str]  # the same number, in the same order
+    explanation: str  # empty unless it was asked for
+
+
+class Choice(BaseModel):
+    choice: list[int]  # indexes of the options the user ticked
+
+
+def _category(category_id: int) -> None:
+    if all(c.id != category_id for c in categories.list_categories()):
+        raise api.not_found("Category")
+
+
+@router.get("")
+def overview() -> list[study.Progress]:
+    """Progress of every category (no model call)."""
+    return study.overview([c.id for c in categories.list_categories()])
+
+
+@router.post("/generate")
+def generate(category: int, regenerate: bool = False) -> Generated:
+    """Write questions for the notes of one category: only those with none yet, or (`regenerate`) every
+    note again, which drops the progress of the notes the model answered for. A note the model fails
+    on is counted and skipped, so one bad answer does not stop the rest (and it keeps its old cards).
+    A plain `def` (threadpool), one category a call: the page loops over categories and shows the
+    progress. ponytail: notes one after another; parallel calls if a category is too slow.
+    """
+    _category(category)
+    s = settings.current()
+    try:
+        ai.ready(s)
+    except ai.AIError as problem:
+        raise api.ai_error(problem) from None
+    added = failed = 0
+    for note_id, title, body in study.sources(category, every=regenerate):
+        try:
+            pairs = ai.flashcards(title, body, s)
+        except ai.AIError:
+            failed += 1
+            continue
+        if pairs and study.replace_for_note(
+            note_id, pairs, summaries.digest(title, body)
+        ):
+            added += len(pairs)
+    return Generated(added=added, failed=failed)
+
+
+@router.get("/{category}/batches")
+def batches(category: int) -> list[study.Batch]:
+    _category(category)
+    return study.batches(category)
+
+
+@router.get("/{category}/batches/{n}")
+def batch(category: int, n: int) -> list[study.Card]:
+    _category(category)
+    cards = study.cards(category, n)
+    if not cards:
+        raise api.not_found("Batch")
+    return cards
+
+
+@router.post("/cards/{card_id}/answer")
+def answer(card_id: int, body: Choice) -> study.Result:
+    """Grade an answer; the result is kept as the card's progress."""
+    result = study.answer(card_id, body.choice)
+    if result is None:
+        raise api.not_found("Card")
+    return result
+
+
+@router.post("/cards/{card_id}/translate")
+def translate(
+    card_id: int, to: Literal["en", "pl"], explanation: bool = False
+) -> Translated:
+    """A question and its options translated into `to`; nothing is saved. The explanation is translated
+    only when asked for, which the page does after the answer (it would give the answer away before).
+    A plain `def`: runs in the threadpool."""
+    text = study.card_text(card_id)
+    if text is None:
+        raise api.not_found("Card")
+    question, options, why = text
+    try:
+        q, translated, why_to = ai.translate_card(
+            question, options, why if explanation else "", settings.current(), to
+        )
+    except ai.AIError as problem:
+        raise api.ai_error(problem) from None
+    return Translated(question=q, options=translated, explanation=why_to)
+
+
+@router.post("/{category}/reset", status_code=204)
+def reset(category: int, batch: int | None = None) -> None:
+    """Mark the cards of the category (or of one batch) as not known; the cards stay."""
+    _category(category)
+    if batch is not None and batch < 0:
+        raise HTTPException(status_code=422, detail="batch must not be negative")
+    study.reset(category, batch)

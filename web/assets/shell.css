@@ -1,0 +1,151 @@
+body {
+    overflow: hidden;
+}
+
+.app {
+    display: grid;
+    grid-template-columns: 250px minmax(0, 1fr);
+    height: 100vh;
+}
+
+aside {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(128, 132, 160, 0.35) transparent;
+    background: var(--side);
+    border-right: 1px solid var(--line);
+    padding: 22px 16px 16px;
+    overflow: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    scrollbar-width: thin;
+}
+
+aside .logo {
+    margin-bottom: 20px;
+}
+
+.wide {
+    width: 100%;
+}
+
+h4 {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--faint);
+    margin: 22px 4px 8px;
+}
+
+aside > * {
+    flex: none;
+}
+
+aside > .spacer {
+    flex: 1 0 12px;
+}
+
+.sep {
+    border-top: 1px solid var(--line);
+    margin: 20px 0 0;
+}
+
+.sep + h4 {
+    margin-top: 18px;
+}
+
+a.btn {
+    text-decoration: none;
+}
+
+.menubtn {
+    display: none;
+}
+
+.catlist {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex: none;
+    position: relative;
+    overflow: hidden;
+    transition: max-height 0.22s ease-out;
+}
+
+.catlist .cat {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    border: 1px solid transparent;
+    background: none;
+    padding: 5px 10px;
+    border-radius: 10px;
+    font-size: 13px;
+    text-align: left;
+    color: var(--muted);
+    transition: background var(--ease),
+    color var(--ease);
+}
+
+.catlist .cat:hover {
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--ink);
+}
+
+.catlist .cat.on {
+    background: var(--accent-soft);
+    color: var(--ink);
+    border-color: rgba(99, 125, 255, 0.35);
+    font-weight: 600;
+}
+
+.catlist .cat .n {
+    color: var(--faint);
+    font-size: 12px;
+    font-weight: 400;
+}
+
+@media (max-width: 1200px) {
+    .app {
+        grid-template-columns: 220px minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 900px) {
+    .app {
+        grid-template-columns: 1fr;
+    }
+
+    aside {
+        position: fixed;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 270px;
+        z-index: 40;
+        transform: translateX(-100%);
+        transition: transform 0.2s ease-out;
+        box-shadow: var(--shadow);
+    }
+
+    .app.menu aside {
+        transform: none;
+    }
+
+    .scrim {
+        position: fixed;
+        inset: 0;
+        background: rgba(5, 6, 12, 0.55);
+        z-index: 30;
+    }
+
+    .menubtn {
+        display: inline-flex;
+    }
+}

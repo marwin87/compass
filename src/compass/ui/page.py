@@ -35,12 +35,17 @@ FAVICON_LINK = (
 )
 
 COMMON_CSS = asset("common.css")
+SHELL_CSS = asset(
+    "shell.css"
+)  # the grid and sidebar the notes page and the study page share
 APP_CSS = asset("app.css")
 
 INDEX_HTML = (
     asset("index.html")
     .replace("<!--FAVICON-->", FAVICON_LINK)
-    .replace("/*CSS*/", COMMON_CSS + APP_CSS + READER_CSS + EDITOR_CSS + CHAT_CSS)
+    .replace(
+        "/*CSS*/", COMMON_CSS + SHELL_CSS + APP_CSS + READER_CSS + EDITOR_CSS + CHAT_CSS
+    )
     .replace("/*APP_JS*/", asset("app.js"))
     .replace("/*CORE*/", core.CORE_JS)
     .replace("/*READER_PURE*/", READER_PURE_JS)

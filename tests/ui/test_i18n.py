@@ -7,6 +7,7 @@ import pytest
 from compass.ui.i18n import DEFAULT_LANG, LANGS, STRINGS, pick_lang
 from compass.ui.page import INDEX_HTML, render_index
 from compass.ui.settings_page import SETTINGS_HTML
+from compass.ui.study_page import STUDY_HTML
 
 
 @pytest.mark.parametrize(
@@ -55,7 +56,7 @@ def test_placeholders_match_between_languages() -> None:
 
 
 def test_every_key_used_by_the_page_exists_in_both_languages() -> None:
-    pages = INDEX_HTML + SETTINGS_HTML
+    pages = INDEX_HTML + SETTINGS_HTML + STUDY_HTML
     used = set(re.findall(r"\[\[(\w+)\]\]", pages))
     used |= set(re.findall(r"\btr\(\"(\w+)\"", pages))
     used |= set(re.findall(r"\bT\.(\w+)", pages))
@@ -74,7 +75,13 @@ def test_every_string_is_used_somewhere() -> None:
     from compass import auth
     from compass.ui.login import LOGIN_TEMPLATE
 
-    text = INDEX_HTML + SETTINGS_HTML + LOGIN_TEMPLATE + inspect.getsource(auth)
+    text = (
+        INDEX_HTML
+        + SETTINGS_HTML
+        + STUDY_HTML
+        + LOGIN_TEMPLATE
+        + inspect.getsource(auth)
+    )
     for key in STRINGS["pl"]:
         used = (
             f"[[{key}]]" in text

@@ -1674,16 +1674,7 @@ $("#tagmore").addEventListener("click", () => {
     tagsOpen = !tagsOpen;
     fitTags();
 });
-const openMenu = (on) => {
-    $("#app").classList.toggle("menu", on);
-    $("#scrim").hidden = !on;
-};
-$("#menu").addEventListener("click", () => openMenu(true));
-$("#kbbtn").addEventListener("click", () => {
-    openMenu(false);
-    showShortcuts();
-});
-$("#scrim").addEventListener("click", () => openMenu(false));
+const openMenu = wireShell(); // the slide-in menu and the shortcuts button (core.js)
 $("#shortcut").textContent = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent) ? "⌘ K" : "Ctrl K";
 document.addEventListener("keydown", (e) => {
     if (document.querySelector("dialog[open]") || aiBlocked()) return; // a dialog handles its own keys (Esc closes it natively); the page is blocked while AI works
@@ -1728,6 +1719,7 @@ document.addEventListener("keydown", (e) => {
     }
 });
 fillIcons();
+if (!SETTINGS.study_mode) $("#studylink").remove(); // study mode switched off in Settings (Appearance)
 setAiReady(AI_READY);
 loadTags();
 loadTrashCount();

@@ -8,5 +8,5 @@
         "skipLibCheck": true
     },
     "include": ["assets/*.js", "types/*.d.ts"],
-    "exclude": ["assets/settings.js"]
+    "exclude": ["assets/settings.js", "assets/study.js"]
 }

@@ -92,19 +92,24 @@ Change flow (first slice): 1. the user opens a note in the reader; 2. chooses Tr
   > Socrates: Counter-argument considered: "an answer without a source is not trustworthy." Resolution: sources are part of the requirement (revised 2026-11-18); an answer cites the notes it used.
   > Revised 2026-11-18: sources, follow-up questions, "not in the notes" and saved conversations written into the requirement; delivered as slice S-06. Notes are found by meaning (embeddings) and by keywords together; with no embedding model set, by keywords alone.
 
+### Study mode
+- [new] FR-020: User can study from the notes with AI-written multiple-choice questions on a separate page: one "Generate questions" action writes questions for every note that has none (nothing is overwritten), and "Regenerate all" or "Regenerate" on one category writes them again. Each question has several answers; the user picks the right one (a radio button) or all the right ones (checkboxes, when more than one is right), checks the answer and sees what was right with a short explanation. Questions are learned category by category in batches of 10, each batch titled after the notes it draws from; a question counts as mastered when its last answer was right, progress is shown per category and per batch, and a batch or a whole category can be reset (the questions stay). The page says whether the questions are up to date: a note added or edited after its questions were written makes them outdated until they are generated again. Questions are written only from the text of the note. Priority: should-have
+  > Socrates: Counter-argument considered: "a model can write a wrong answer or a wrong 'right option', and the user then learns the mistake." Resolution: kept as written; the prompt allows only what the note says and asks for a one-sentence explanation from the note, questions can be regenerated, and editing a question by hand is parked (see Non-Goals).
+  > Added 2026-12-07 (slice S-10): replaces the PRD v1 Non-Goal "Study mode (flashcards and spaced repetition)"; spaced repetition stays out. Revised 2026-12-07: first built as plain question and answer cards with self-assessment, changed to multiple choice that the server grades, so the user is tested instead of grading themselves.
+
 ### Preserved
 - [preserved] FR-007: User can search notes by keywords, at the speed of today. Priority: must-have
 - [preserved] FR-008: User can search and filter notes by tags (and categories). Priority: must-have
 - [preserved] FR-009: User can export and import their data, including categories and tags. Priority: must-have
 
 ### Removed
-- [removed] The PRD v1 Non-Goal "AI features: no LLM, search by meaning, card filling from text, or translation in the MVP" no longer applies to this scope; FR-010 to FR-018 replace it.
+- [removed] The PRD v1 Non-Goal "AI features: no LLM, search by meaning, card filling from text, or translation in the MVP" no longer applies to this scope; FR-010 to FR-018 replace it (FR-020 later added a multiple-choice study mode).
 
 ## Constraints & Compatibility
 
 - The export file format `compass-export` and the notes interface keep working unchanged; any new field is optional (a note's `summary`, the file's `conversations`); old export files still import.
 - Search, including the way its index is built and rebuilt, is not changed by AI.
-- Notes are stored as before: translation saves nothing, and import creates ordinary notes. AI adds data next to them, never inside them: kept summaries, saved conversations, and a derived vector index of the notes (rebuilt from the notes, not exported).
+- Notes are stored as before: translation saves nothing, and import creates ordinary notes. AI adds data next to them, never inside them: kept summaries, saved conversations, study questions with their progress (deleted with the note, not exported: import and "clear all data" drop them, regenerating brings them back) and a derived vector index of the notes (rebuilt from the notes, not exported).
 - Preserved behavior: everything in the current app, and the speed of search.
 
 ## Business Logic Changes
@@ -124,6 +129,7 @@ No access control changes — current model preserved (single user, one password
 - Storing the original file or images from imported files: only the extracted text is kept; consistent with PRD v1 (no PDFs or images in notes).
 - Saving a translation as a note: the translation is a preview that can be copied to the clipboard, nothing more.
 - Languages other than PL and EN in translation: more languages may come later.
+- Spaced repetition (review dates, boxes), grading of typed (open) answers by the model, editing a question by hand and a batch size setting: not in FR-020; the page can grow into them later.
 
 ## Open Questions
 

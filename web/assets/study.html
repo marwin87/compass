@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="[[lang]]" data-theme="dark">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>[[study_title]] · Compass</title>
+    <!--FAVICON-->
+    <style>/*CSS*/</style>
+</head>
+<body>
+<div class="app" id="app">
+    <aside id="side">
+        <a class="slogo" href="/" aria-label="Compass">
+            <div class="logo">
+                <div class="dot"><span class="ic" data-icon="compass" data-size="22"></span></div>
+                <div>
+                    <div>Compass <span class="aitag" data-ai hidden><span class="ic" data-icon="spark"
+                                                                          data-size="10"></span>AI</span></div>
+                    <div class="tagline">[[tagline]]</div>
+                </div>
+            </div>
+        </a>
+        <a class="btn primary wide newbtn" href="/"><span class="ic" data-icon="chevron-left" data-size="16"></span>[[settings_back]]</a>
+        <h4><span>[[study_title]]</span></h4>
+        <nav class="catlist" id="studynav" aria-label="[[study_title]]"></nav>
+        <div class="spacer"></div>
+        <div class="sidepair"><a class="btn sidebtn" href="/settings"><span class="ic" data-icon="cog"></span>[[settings_title]]</a>
+            <button type="button" class="btn sidebtn" id="kbbtn" aria-label="[[sc_help]]" title="[[sc_help]]"><span
+                    class="ic" data-icon="keyboard"></span></button>
+        </div>
+        <form method="post" action="/logout">
+            <button class="btn wide sidebtn"><span class="ic" data-icon="logout"></span>[[logout]]</button>
+        </form>
+    </aside>
+    <div class="scrim" id="scrim" hidden></div>
+    <main>
+        <header class="sthead">
+            <button type="button" class="btn icon menubtn" id="menu" aria-label="[[menu_open]]"><span class="ic"
+                                                                                                      data-icon="menu"></span>
+            </button>
+            <h1>[[study_title]]</h1>
+        </header>
+        <div class="stwrap" id="stview" aria-live="polite"></div>
+    </main>
+</div>
+<dialog id="studydialog" aria-labelledby="studydialog-h" aria-describedby="studydialog-text">
+    <div class="warnicon"><span class="ic" data-icon="alert" data-size="22"></span></div>
+    <h3 id="studydialog-h">[[study_confirm_title]]</h3>
+    <p class="muted" id="studydialog-text"></p>
+    <div class="dlg-actions">
+        <button type="button" class="btn" id="studyno">[[cancel]]</button>
+        <button type="button" class="btn danger" id="studyyes">[[study_confirm_yes]]</button>
+    </div>
+</dialog>
+<div class="toast" id="toast" role="status"></div>
+<script>
+    /*CORE*/
+    /*STUDY_JS*/
+</script>
+</body>
+</html>

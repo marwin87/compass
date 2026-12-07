@@ -3,7 +3,7 @@ project: Compass
 version: 1
 status: draft
 created: 2026-11-18
-updated: 2026-11-18
+updated: 2026-12-07
 prd_version: 1
 prd_file: prd-ai.md
 main_goal: quality
@@ -54,6 +54,7 @@ Compass finds notes in a fraction of a second, but without an LLM it is a plain 
 | S-07 | import-image       | import notes from an image (photo, screenshot, scan) through the same review flow                      | S-02          | FR-019                           | done    |
 | S-08 | import-text-file   | import notes from a plain text file (.txt, .md) through the same review flow                           | S-02          | — (new, extend the PRD)          | done    |
 | S-09 | summarize-note     | get a summary and the key points of a note, kept with the note, shown above it and included in the backup | F-01       | — (new, extend the PRD)          | done    |
+| S-10 | study-mode         | study my notes as AI multiple-choice questions on a separate page, by category and in titled batches of 10, with progress and a reset | F-01 | FR-020                           | in progress |
 
 ## Baseline
 
@@ -195,6 +196,18 @@ Foundations below assume these are present and do NOT re-scaffold them.
 - **Risk:** small: the same path as S-01 (`POST /api/notes/{id}/translate`, preview in the reader layout, AI marker). Like translation, every open pays again because nothing is saved.
 - **Status:** done
 
+### S-10: Study mode (AI multiple-choice questions)
+
+- **Outcome:** user opens a separate page, generates multiple-choice questions from the notes with one action, learns them category by category in batches of 10 titled after their notes (radio or checkboxes, the server grades and explains), sees progress per category and batch and whether the questions are up to date, and can reset a batch or a category; regenerating all or one category is possible and asks first.
+- **Change ID:** study-mode
+- **PRD refs:** FR-020
+- **Prerequisites:** F-01
+- **Parallel with:** —
+- **Blockers:** —
+- **Unknowns:** whether a model reliably returns the JSON array with options and right indexes (answered by a strict parser: a code fence is stripped, a question with duplicate or too few options, bad indexes or all options right is dropped, a non-list reply fails that note only); how long a category with many notes takes in one request (one request per category, notes one after another; parallel calls if it is slow); whether progress should survive regenerating an edited note (no, in v1).
+- **Risk:** medium: questions are model-written and may be wrong, and a wrong 'right option' teaches the mistake (prompt restricted to the note, explanation shown, regeneration available); batches are computed from the order of the cards, so regenerating a note shifts later batches.
+- **Status:** in progress
+
 ## Backlog Handoff
 
 | Roadmap ID | Change ID          | Suggested issue title                                   | Ready for `/10x-plan` | Notes                          |
@@ -209,6 +222,7 @@ Foundations below assume these are present and do NOT re-scaffold them.
 | S-07       | import-image       | Import notes from an image through the same flow        | done                  | Vision model set in Settings; FR-019 |
 | S-08       | import-text-file   | Import notes from a .txt or .md file                    | done                  | FR still to add to the PRD     |
 | S-09       | summarize-note     | Summarize a note (summary and key points), kept with the note | done            | FR still to add to the PRD     |
+| S-10       | study-mode         | Study notes as AI multiple-choice questions by category and batch, with progress and reset | in progress | FR-020 |
 
 ## Open Roadmap Questions
 
@@ -221,7 +235,7 @@ Foundations below assume these are present and do NOT re-scaffold them.
 
 ## Parked
 
-- **Study mode (flashcards and spaced repetition)** — Why parked: PRD v1 Non-Goals; not part of this scope.
+- **Spaced repetition for the study mode** — Why parked: not in FR-020 (a question is mastered or not by its last answer); review dates or boxes can come later. Editing a flashcard by hand and a batch size setting are parked with it.
 - **Translation into languages other than PL and EN** — Why parked: `prd-ai.md` Non-Goals; more languages may come later.
 - **Saving a translation as a note** — Why parked: `prd-ai.md` Non-Goals.
 - **Excel and other spreadsheet import** — Why parked: decided 2026-11-18, not worth it: a table has no narrative text to split into topics, so the flow gives little. S-05 is PDF only, and `prd-ai.md` FR-014 was changed to match.

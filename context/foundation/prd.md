@@ -102,7 +102,7 @@ Single user. The user logs in with one password. No registration, no roles, no s
 
 - Multiple users, accounts, and sharing: one instance serves one person; no registration, roles, or sharing of notes.
 - AI features: no LLM, search by meaning, card filling from text, or translation in the MVP.
-- Study mode (flashcards and spaced repetition): not part of the MVP.
+- Study mode (flashcards and spaced repetition): not part of the MVP. A multiple-choice study mode was later planned in `prd-ai.md` (FR-020); spaced repetition is still out.
 - Advanced editing and attachments: no WYSIWYG editor, no images or PDFs in notes.
 
 ## Open Questions

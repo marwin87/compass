@@ -5,6 +5,7 @@ Neither the key nor note content is ever logged or returned.
 
 import base64
 import json
+import random
 import urllib.error
 import urllib.request
 from collections.abc import Iterator
@@ -242,7 +243,8 @@ def stream_messages(
 
 def embed(s: dict[str, object], texts: list[str]) -> list[list[float]]:
     """One vector per text, in order, from the embedding model of the chosen connection (OpenAI-compatible
-    `/embeddings`). Raises AIError; makes no call when AI is off, unconfigured, or no embedding model is set."""
+    `/embeddings`). Raises AIError; makes no call when AI is off, unconfigured, or no embedding model is set.
+    """
     ready(s)
     name = embed_model(s)
     if not name:
@@ -312,6 +314,136 @@ def summarize(title: str, body: str, s: dict[str, object]) -> str:
     if not body.strip():
         return ""
     return _chat(s, SUMMARY, f"# {title}\n\n{body}", SUMMARY_TIMEOUT)
+
+
+MAX_CARDS = 8  # per note
+MAX_QUESTION = 300
+MAX_OPTION = 300
+MAX_OPTIONS = 6
+MAX_EXPLANATION = 1000
+FLASHCARDS = (
+    "Write multiple-choice study questions from the note you receive (Markdown, with its title first). "
+    f"Reply with a JSON array of at most {MAX_CARDS} objects, each "
+    '{"question": "...", "options": ["...", "..."], "correct": [0], "explanation": "..."}, and nothing '
+    "else: no code fence, no comment. Write in the language of the note. Each question tests one fact "
+    "or idea worth remembering and must make sense alone. Give 3 to 5 options; `correct` lists the "
+    "indexes (counting from 0) of the right ones: exactly one right option in most questions, several "
+    "only when the note really names several (then say so in the question, for example 'Which of these "
+    "...?'). At least one option must be wrong. Wrong options must be plausible and about the same "
+    "topic, not silly; never use 'all of the above' or 'none of the above'. `explanation` is one short "
+    "sentence from the note saying why the answer is right. Use only what the note says: never add facts "
+    "from elsewhere. Keep names, numbers, code identifiers and links exactly as they are. If the note "
+    "holds nothing worth learning, reply with []."
+)
+
+Card = tuple[
+    str, list[str], list[int], str
+]  # question, options, indexes of the right ones, explanation
+
+
+def _card(item: object) -> Card | None:
+    """One valid question from the model's JSON, or None. The options are shuffled here, so the right
+    one is not always where the model likes to put it."""
+    if not isinstance(item, dict):
+        return None
+    q, options, right = item.get("question"), item.get("options"), item.get("correct")
+    why = item.get("explanation")
+    if not (isinstance(q, str) and q.strip() and isinstance(options, list)):
+        return None
+    texts = [
+        o.strip()[:MAX_OPTION] for o in options if isinstance(o, str) and o.strip()
+    ]
+    if (
+        len(texts) != len(options)
+        or not 2 <= len(texts) <= MAX_OPTIONS
+        or len(set(texts)) != len(texts)
+    ):
+        return None
+    if not isinstance(right, list) or not right or len(set(right)) != len(right):
+        return None
+    if not all(type(i) is int and 0 <= i < len(texts) for i in right) or len(
+        right
+    ) >= len(texts):
+        return None
+    order = list(range(len(texts)))
+    random.shuffle(order)
+    return (
+        q.strip()[:MAX_QUESTION],
+        [texts[i] for i in order],
+        sorted(order.index(i) for i in right),
+        why.strip()[:MAX_EXPLANATION] if isinstance(why, str) else "",
+    )
+
+
+def _json(reply: str) -> object:
+    """The JSON a model replied with (a fence round it, which was not asked for, is taken off); a reply
+    that is not JSON is a failure."""
+    text = reply.strip()
+    if text.startswith("```"):
+        text = text.split("\n", 1)[-1].removesuffix("```").strip()
+    try:
+        return json.loads(text)
+    except ValueError:
+        raise AIError("failed", "the reply is not JSON") from None
+
+
+def _cards(reply: str) -> list[Card]:
+    """The questions of a model reply: a JSON array of objects. Bad entries are dropped; a reply that is
+    not such an array is a failure."""
+    data = _json(reply)
+    if not isinstance(data, list):
+        raise AIError("failed", "the reply is not a list")
+    return [c for c in map(_card, data) if c][:MAX_CARDS]
+
+
+def flashcards(title: str, body: str, s: dict[str, object]) -> list[Card]:
+    """Multiple-choice questions for a note. Raises AIError; makes no call when AI is off or
+    unconfigured, or when the note has no text."""
+    ready(s)
+    if not body.strip():
+        return []
+    return _cards(_chat(s, FLASHCARDS, f"# {title}\n\n{body}", SUMMARY_TIMEOUT))
+
+
+def translate_card_prompt(to: str) -> str:
+    source = LANGUAGES["pl" if to == "en" else "en"]
+    return (
+        f"Translate the study question you receive from {source} into {LANGUAGES[to]}. It is a JSON object "
+        'with "question", "options" (a list of texts) and sometimes "explanation". Reply with the same JSON '
+        "object, translated, with the same number of options in the same order, and nothing else: no code "
+        "fence, no comment. Do not translate code, identifiers or URLs."
+    )
+
+
+def translate_card(
+    question: str,
+    options: list[str],
+    explanation: str,
+    s: dict[str, object],
+    to: str,
+) -> tuple[str, list[str], str]:
+    """A study question (and its explanation, when given) translated into `to`: (question, options,
+    explanation). The options keep their number and order, so the answer indexes still fit. Raises
+    AIError; makes no call when AI is off or unconfigured."""
+    ready(s)
+    payload: dict[str, object] = {"question": question, "options": options}
+    if explanation:
+        payload["explanation"] = explanation
+    reply = _chat(s, translate_card_prompt(to), json.dumps(payload, ensure_ascii=False))
+    data = _json(reply)
+    if not isinstance(data, dict):
+        raise AIError("failed", "the reply is not an object")
+    q, texts, why = data.get("question"), data.get("options"), data.get("explanation")
+    if not (
+        isinstance(q, str)
+        and q.strip()
+        and isinstance(texts, list)
+        and len(texts) == len(options)
+        and all(isinstance(o, str) and o.strip() for o in texts)
+    ):
+        raise AIError("failed", "the translation has the wrong shape")
+    why = why.strip() if explanation and isinstance(why, str) else ""
+    return q.strip(), [o.strip() for o in texts], why
 
 
 def translate(text: str, s: dict[str, object], to: str) -> str:

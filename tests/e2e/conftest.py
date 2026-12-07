@@ -18,7 +18,17 @@ import pytest
 from playwright.sync_api import Page
 
 PASSWORD = "e2e-password"
-DEFAULT_SETTINGS = {"theme": "dark", "reader_size": 17, "reader_width": 1, "sort": ""}
+DEFAULT_SETTINGS = {
+    "theme": "dark",
+    "reader_size": 17,
+    "reader_width": 1,
+    "sort": "",
+    "study_mode": True,
+    "ai_enabled": False,  # the study test switches AI on against a fake model
+    "ai_connection": "openrouter",
+    "ai_address": "",
+    "ai_model_local": "",
+}
 
 
 def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:

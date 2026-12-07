@@ -35,6 +35,18 @@ CREATE TABLE IF NOT EXISTS note_summaries(
     created_at TEXT NOT NULL,
     source_hash TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS study_cards(
+    id INTEGER PRIMARY KEY,
+    note_id INTEGER NOT NULL REFERENCES notes(id) ON DELETE CASCADE,
+    question TEXT NOT NULL,
+    options TEXT NOT NULL,
+    correct TEXT NOT NULL,
+    explanation TEXT NOT NULL DEFAULT '',
+    source_hash TEXT NOT NULL,
+    known INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS study_cards_note ON study_cards(note_id);
 CREATE TABLE IF NOT EXISTS note_chunks(
     note_id INTEGER NOT NULL REFERENCES notes(id) ON DELETE CASCADE,
     idx INTEGER NOT NULL,
@@ -160,7 +172,8 @@ def _ensure_categories(conn: sqlite3.Connection) -> None:
 
 def _ensure_trash(conn: sqlite3.Connection) -> None:
     """Add the Trash columns to `notes` once: `deleted_at` (set while a note is in the Trash) and
-    `trash_tags` (its tags, a JSON list, kept there because a trashed note has no tag links)."""
+    `trash_tags` (its tags, a JSON list, kept there because a trashed note has no tag links).
+    """
     columns = {row[1] for row in conn.execute("PRAGMA table_info(notes)")}
     for name, definition in (
         ("deleted_at", "TEXT"),
@@ -179,6 +192,15 @@ def _ensure_trash(conn: sqlite3.Connection) -> None:
     conn.commit()
 
 
+def _ensure_study(conn: sqlite3.Connection) -> None:
+    """The first study cards were plain question/answer pairs (column `answer`); they cannot become
+    multiple-choice questions, so that table is dropped and made again (they are written again by one
+    click, the progress on them is lost)."""
+    if "answer" in {row[1] for row in conn.execute("PRAGMA table_info(study_cards)")}:
+        conn.execute("DROP TABLE study_cards")
+        conn.executescript(SCHEMA)
+
+
 def now() -> str:
     return datetime.now(UTC).isoformat(timespec="seconds")
 
@@ -194,6 +216,7 @@ def connect() -> sqlite3.Connection:
     conn.execute("PRAGMA foreign_keys = ON")  # off by default; cascades need it
     if path not in _ready or not path.exists():  # a deleted file needs its schema again
         conn.executescript(SCHEMA)
+        _ensure_study(conn)
         _ensure_categories(conn)
         _ensure_trash(conn)  # before the index: it is built from the live notes only
         _ensure_index(conn)

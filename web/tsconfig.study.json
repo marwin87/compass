@@ -1,0 +1,5 @@
+{
+    "extends": "./tsconfig.json",
+    "include": ["assets/core.js", "assets/study.js", "types/*.d.ts"],
+    "exclude": []
+}

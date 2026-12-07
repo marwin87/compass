@@ -496,6 +496,22 @@ const AI_ERRORS = {
     failed: "ai_err_failed",
 };
 
+// The sidebar's slide-in menu on phones and its shortcuts button, shared by the notes page and the study page
+// (the Settings page has another sidebar). Returns `setMenu(on)` so a page can close the menu after a choice.
+function wireShell() {
+    const setMenu = (/** @type {boolean} */ on) => {
+        $("#app").classList.toggle("menu", on);
+        $("#scrim").hidden = !on;
+    };
+    $("#menu").addEventListener("click", () => setMenu(true));
+    $("#kbbtn").addEventListener("click", () => {
+        setMenu(false);
+        showShortcuts();
+    });
+    $("#scrim").addEventListener("click", () => setMenu(false));
+    return setMenu;
+}
+
 // --- placeholders: one shimmering block, used to build skeleton loading states
 const sk = (w, ht = 12, cls = "") => h("span", {class: "sk " + cls, style: "width:" + w + ";height:" + ht + "px"});
 // Sort orders of the note list ("" = relevance while searching, newest first otherwise) and their labels

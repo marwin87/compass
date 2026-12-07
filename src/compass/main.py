@@ -2,7 +2,7 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, RedirectResponse, Response
 from starlette.middleware.sessions import SessionMiddleware
 
 from compass import auth, config, notes, routes, settings
@@ -10,6 +10,7 @@ from compass.db import connect
 from compass.ui.i18n import COOKIE, pick_lang
 from compass.ui.page import render_index
 from compass.ui.settings_page import render_settings
+from compass.ui.study_page import render_study
 
 SESSION_MAX_AGE = 30 * 24 * 3600
 
@@ -50,6 +51,16 @@ def create_app() -> FastAPI:
             request.cookies.get(COOKIE), request.headers.get("accept-language")
         )
         return render_settings(lang, settings.current())
+
+    @app.get("/study", response_class=HTMLResponse)
+    def study_page(request: Request) -> Response:
+        current = settings.current()
+        if not current["study_mode"]:  # switched off in Settings (Appearance)
+            return RedirectResponse("/", status_code=303)
+        lang = pick_lang(
+            request.cookies.get(COOKIE), request.headers.get("accept-language")
+        )
+        return HTMLResponse(render_study(lang, current))
 
     @app.get("/health")
     def health() -> dict[str, str]:

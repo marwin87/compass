@@ -1,0 +1,375 @@
+import json
+import re
+from collections.abc import Iterator
+from typing import Any
+
+import httpx2 as httpx
+import pytest
+from playwright.sync_api import Page, expect
+
+from tests.ai.test_translate import Fake
+from tests.e2e.pages import T, open_settings, unique
+
+QUESTIONS = 8
+
+
+def question(i: int, right: list[int] | None = None) -> dict[str, Any]:
+    return {
+        "question": f"Pytanie {i}?",
+        "options": [f"Dobra {i}", f"Zła {i}", f"Inna {i}"],
+        "correct": right or [0],
+        "explanation": f"Wyjaśnienie {i}",
+    }
+
+
+def start_model(api: httpx.Client, fake: Fake) -> None:
+    settings = {
+        "ai_enabled": True,
+        "ai_connection": "local",
+        "ai_address": fake.url,
+        "ai_model_local": "m1",
+    }
+    assert api.put("/api/settings", json=settings).status_code == 200
+
+
+@pytest.fixture
+def model(api: httpx.Client) -> Iterator[Fake]:
+    """AI switched on against a fake model that writes QUESTIONS questions for every note."""
+    fake = Fake()
+    fake.reply = json.dumps([question(i) for i in range(QUESTIONS)])
+    start_model(api, fake)
+    try:
+        yield fake
+    finally:
+        fake.server.shutdown()  # the autouse `clean` fixture switches AI off again
+
+
+def known(n: int, total: int = QUESTIONS) -> str:
+    return str(T["study_cards_count"]).format(known=n, total=total)
+
+
+def add_note(api: httpx.Client, title: str, body: str = "treść") -> Any:
+    return api.post("/api/notes", json={"title": title, "body": body, "tags": []})
+
+
+def test_generate_answer_a_batch_and_reset(
+    app: Page, api: httpx.Client, model: Fake
+) -> None:
+    title = unique("nauka")
+    add_note(api, title)
+    app.goto("/study")
+
+    app.get_by_role("button", name=T["study_generate"]).click()
+    expect(app.get_by_text(known(0))).to_be_visible()
+    assert len(model.requests) == 1
+
+    app.get_by_role("button", name=T["study_open"]).click()
+    expect(app.get_by_text(T["study_batch"].format(n=1))).to_be_visible()
+    expect(app.get_by_text(title, exact=True)).to_be_visible()  # the batch is titled
+    app.get_by_role("button", name=T["study_batch_start"]).click()
+    for i in range(QUESTIONS):
+        expect(app.get_by_text(f"Pytanie {i}?")).to_be_visible()
+        expect(app.get_by_text(f"Wyjaśnienie {i}")).to_have_count(
+            0
+        )  # not before answering
+        expect(app.get_by_role("radio")).to_have_count(3)  # one right answer: radio
+        expect(app.get_by_role("button", name=T["study_check"])).to_be_disabled()
+        app.get_by_label(f"Dobra {i}").check()
+        app.get_by_role("button", name=T["study_check"]).click()
+        expect(app.get_by_text(T["study_right"])).to_be_visible()
+        expect(app.get_by_text(f"Wyjaśnienie {i}")).to_be_visible()
+        last = i == QUESTIONS - 1
+        app.get_by_role(
+            "button", name=T["study_finish" if last else "study_continue"]
+        ).click()
+    summary = T["study_summary"].format(known=QUESTIONS, total=QUESTIONS)
+    expect(app.get_by_text(summary)).to_be_visible()
+
+    app.get_by_role("button", name=T["study_to_batches"]).click()
+    expect(app.get_by_text(T["study_batch_done"])).to_be_visible()
+    app.reload()  # the progress is on the server
+    app.get_by_role("button", name=T["study_open"]).click()
+    expect(app.get_by_text(T["study_batch_done"])).to_be_visible()
+
+    app.get_by_role("button", name=T["study_reset"]).click()
+    app.get_by_role("button", name=T["cancel"]).click()  # a reset asks first
+    expect(app.get_by_text(T["study_batch_done"])).to_be_visible()
+    app.get_by_role("button", name=T["study_reset"]).click()
+    app.get_by_role("button", name=T["study_confirm_yes"]).click()
+    expect(app.get_by_text(T["study_batch_done"])).to_have_count(0)
+    expect(app.get_by_text(known(0))).to_be_visible()
+
+
+def test_checkboxes_for_several_right_answers_and_a_repeat_of_mistakes(
+    app: Page, api: httpx.Client
+) -> None:
+    fake = Fake()
+    fake.reply = json.dumps([question(0, right=[0, 1]), question(1)])
+    start_model(api, fake)
+    try:
+        add_note(api, unique("nauka"))
+        app.goto("/study")
+        app.get_by_role("button", name=T["study_generate"]).click()
+        app.get_by_role("button", name=T["study_open"]).click()
+        app.get_by_role("button", name=T["study_batch_start"]).click()
+
+        expect(app.get_by_role("checkbox")).to_have_count(
+            3
+        )  # several right: checkboxes
+        expect(app.get_by_text(T["study_pick_many"])).to_be_visible()
+        app.get_by_label("Dobra 0").check()  # only one of the two right ones
+        app.get_by_role("button", name=T["study_check"]).click()
+        expect(app.get_by_text(T["study_wrong"])).to_be_visible()
+        expect(app.get_by_role("checkbox", name="Dobra 0")).to_be_disabled()
+        app.get_by_role("button", name=T["study_continue"]).click()
+
+        expect(app.get_by_role("radio")).to_have_count(3)
+        app.get_by_label("Dobra 1").check()
+        app.get_by_role("button", name=T["study_check"]).click()
+        app.get_by_role("button", name=T["study_finish"]).click()
+        expect(
+            app.get_by_text(T["study_summary"].format(known=1, total=2))
+        ).to_be_visible()
+
+        app.get_by_role("button", name=T["study_repeat"]).click()  # only the mistake
+        expect(app.get_by_text(T["study_card_of"].format(n=1, total=1))).to_be_visible()
+        app.get_by_label("Dobra 0").check()
+        app.get_by_label("Zła 0").check()
+        app.get_by_role("button", name=T["study_check"]).click()
+        expect(app.get_by_text(T["study_right"])).to_be_visible()
+        app.get_by_role("button", name=T["study_finish"]).click()
+        expect(
+            app.get_by_text(T["study_summary"].format(known=2, total=2))
+        ).to_be_visible()
+    finally:
+        fake.server.shutdown()
+
+
+def test_regenerating_asks_first_and_writes_the_questions_again(
+    app: Page, api: httpx.Client, model: Fake
+) -> None:
+    add_note(api, unique("nauka"))
+    app.goto("/study")
+    app.get_by_role("button", name=T["study_generate"]).click()
+    expect(app.get_by_role("button", name=T["study_open"])).to_be_visible()
+    assert len(model.requests) == 1
+
+    app.get_by_role("button", name=T["study_generate"]).click()  # nothing new
+    expect(app.get_by_text(T["study_nothing"])).to_be_visible()
+    assert len(model.requests) == 1
+
+    app.get_by_role("button", name=T["study_regen_all"]).click()
+    app.get_by_role("button", name=T["cancel"]).click()
+    assert len(model.requests) == 1
+    app.get_by_role("button", name=T["study_regen_all"]).click()
+    app.get_by_role("button", name=T["study_confirm_yes"]).click()
+    expect(app.get_by_text(re.compile(r"Nowe pytania: 8"))).to_be_visible()
+    assert len(model.requests) == 2
+
+
+def test_buttons_are_disabled_while_generating(
+    app: Page, api: httpx.Client, model: Fake
+) -> None:
+    add_note(api, unique("nauka"))
+    model.delay = 1.0  # long enough to look at the page while the model works
+    app.goto("/study")
+    app.get_by_role("button", name=T["study_generate"]).click()
+    for key in ("study_generate", "study_regen_all"):
+        expect(app.get_by_role("button", name=T[key], exact=True)).to_be_disabled()
+    expect(app.get_by_role("button", name=T["study_open"])).to_be_visible()  # done
+    expect(app.get_by_role("button", name=T["study_regen_all"])).to_be_enabled()
+
+
+def test_the_page_says_whether_the_questions_are_up_to_date(
+    app: Page, api: httpx.Client, model: Fake
+) -> None:
+    title = unique("nauka")
+    note = add_note(api, title)
+    app.goto("/study")
+    app.get_by_role("button", name=T["study_generate"]).click()
+    expect(app.get_by_text(T["study_state_ok"])).to_be_visible()
+    expect(app.get_by_text(T["study_fresh"], exact=True)).to_be_visible()
+
+    add_note(api, unique("nowa"), "inna")
+    app.reload()  # a new note: it has no questions yet
+    expect(app.get_by_text(T["study_state_missing"].format(count=1))).to_be_visible()
+    expect(app.get_by_text(T["study_outdated"], exact=True)).to_be_visible()
+    app.get_by_role("button", name=T["study_generate"]).click()
+    expect(app.get_by_text(T["study_state_ok"])).to_be_visible()
+
+    edited = {"title": title, "body": "zmieniona treść", "tags": []}
+    assert api.put(f"/api/notes/{note.json()['id']}", json=edited).status_code == 200
+    app.reload()  # an edited note: its questions describe the old text
+    expect(app.get_by_text(T["study_state_stale"].format(count=1))).to_be_visible()
+    expect(app.get_by_text(T["study_outdated"], exact=True)).to_be_visible()
+    app.get_by_role("button", name=T["study_regen_cat"], exact=True).click()
+    app.get_by_role("button", name=T["study_confirm_yes"]).click()
+    expect(app.get_by_text(T["study_state_ok"])).to_be_visible()
+
+
+def test_the_app_menu_stays_and_its_middle_part_follows_study_mode(
+    app: Page, api: httpx.Client, model: Fake
+) -> None:
+    add_note(api, unique("nauka"))
+    app.goto("/study")
+    side = app.get_by_role("complementary")
+    expect(side.get_by_text("Compass")).to_be_visible()
+    expect(side.get_by_role("link", name=T["settings_title"])).to_be_visible()
+    expect(side.get_by_role("button", name=T["logout"])).to_be_visible()
+    side.get_by_role("button", name=T["sc_help"]).click()  # the shortcuts window
+    expect(app.get_by_role("dialog")).to_be_visible()
+    app.keyboard.press("Escape")
+    expect(app.get_by_role("dialog")).to_have_count(0)
+
+    app.get_by_role("button", name=T["study_generate"]).click()
+    category = side.get_by_role("button", name="0/8")
+    expect(category).to_be_visible()  # a category with questions, with its progress
+    category.click()
+    expect(app.get_by_text(T["study_batch"].format(n=1))).to_be_visible()
+    side.get_by_role("button", name=T["study_overview"]).click()
+    expect(app.get_by_role("button", name=T["study_open"])).to_be_visible()
+
+    app.get_by_role("button", name=T["study_open"]).click()
+    app.get_by_role("button", name=T["study_batch_start"]).click()
+    app.get_by_label("Dobra 0").check()
+    app.get_by_role("button", name=T["study_check"]).click()
+    expect(
+        side.get_by_role("button", name="1/8")
+    ).to_be_visible()  # follows the answers
+
+
+def test_study_mode_switch_hides_the_link_and_the_page(
+    app: Page, api: httpx.Client, model: Fake
+) -> None:
+    app.goto("/")
+    link = app.get_by_role("link", name=T["study_title"])
+    expect(link).to_be_visible()  # on by default
+    expect(
+        link.get_by_text("AI", exact=True)
+    ).to_be_visible()  # with the AI badge, like Ask
+
+    open_settings(app, "appearance")
+    switch = app.locator("#ctl-study")
+    expect(switch.get_by_role("button", name=T["ai_on"])).to_have_attribute(
+        "aria-pressed", "true"
+    )
+    switch.get_by_role("button", name=T["ai_off"]).click()
+    expect(app.locator("#toast")).to_have_text(T["settings_saved"])
+
+    app.goto("/")
+    expect(app.get_by_role("link", name=T["study_title"])).to_have_count(0)
+    app.goto("/study")
+    expect(app).to_have_url(re.compile(r"/$"))  # the page does not open either
+
+    assert api.put("/api/settings", json={"study_mode": True}).status_code == 200
+    app.goto("/")
+    expect(app.get_by_role("link", name=T["study_title"])).to_be_visible()
+
+
+def test_the_study_mode_switch_is_there_only_with_ai(app: Page) -> None:
+    open_settings(app, "appearance")  # AI is off here
+    expect(app.locator("#ctl-study")).to_be_hidden()
+
+
+def test_a_question_is_translated_and_the_explanation_comes_with_the_answer(
+    app: Page, api: httpx.Client, model: Fake
+) -> None:
+    add_note(api, unique("nauka"))
+    app.goto("/study")
+    app.get_by_role("button", name=T["study_generate"]).click()
+    app.get_by_role("button", name=T["study_open"]).click()
+    app.get_by_role("button", name=T["study_batch_start"]).click()
+    expect(app.get_by_text("Pytanie 0?")).to_be_visible()
+    app.get_by_label("Dobra 0").check()  # ticked before translating: the tick stays
+
+    model.reply = json.dumps(
+        {"question": "Question 0?", "options": ["T-a", "T-b", "T-c"]}
+    )
+    translate = app.get_by_role("button", name=T["translate_pl_en"])
+    translate.click()
+    expect(app.get_by_text("Question 0?")).to_be_visible()
+    expect(app.get_by_label("T-a")).to_be_visible()
+    expect(app.get_by_role("radio", checked=True)).to_have_count(1)
+
+    model.reply = json.dumps(
+        {
+            "question": "Question 0?",
+            "options": ["T-a", "T-b", "T-c"],
+            "explanation": "Explained in English",
+        }
+    )
+    app.get_by_role("button", name=T["study_check"]).click()
+    expect(app.get_by_text(T["study_right"])).to_be_visible()
+    expect(
+        app.get_by_text("Explained in English")
+    ).to_be_visible()  # asked for after the answer
+    asked = [
+        json.loads(r["body"]["messages"][1]["content"])
+        for r in model.requests
+        if "Translate" in r["body"]["messages"][0]["content"]
+    ]
+    assert "explanation" not in asked[0] and "explanation" in asked[1]
+
+    translate.click()  # back to the original
+    expect(app.get_by_text("Pytanie 0?")).to_be_visible()
+    expect(app.get_by_text("Wyjaśnienie 0")).to_be_visible()
+    expect(app.get_by_text("Question 0?")).to_have_count(0)
+
+
+def test_a_failed_translation_says_so_and_can_be_tried_again(
+    app: Page, api: httpx.Client, model: Fake
+) -> None:
+    add_note(api, unique("nauka"))
+    app.goto("/study")
+    app.get_by_role("button", name=T["study_generate"]).click()
+    app.get_by_role("button", name=T["study_open"]).click()
+    app.get_by_role("button", name=T["study_batch_start"]).click()
+    model.reply = "Sorry, I cannot."
+    app.get_by_role("button", name=T["translate_pl_en"]).click()
+    expect(app.get_by_text(T["ai_err_failed"])).to_be_visible()
+    expect(
+        app.get_by_text("Pytanie 0?")
+    ).to_be_visible()  # the question can still be answered
+    model.reply = json.dumps({"question": "Question 0?", "options": ["a", "b", "c"]})
+    app.get_by_role("button", name=T["retry"]).click()
+    expect(app.get_by_text("Question 0?")).to_be_visible()
+
+
+def test_questions_can_be_skipped_and_revisited_and_a_skipped_one_is_not_known(
+    app: Page, api: httpx.Client
+) -> None:
+    fake = Fake()
+    fake.reply = json.dumps([question(0), question(1), question(2)])
+    start_model(api, fake)
+    try:
+        add_note(api, unique("nauka"))
+        app.goto("/study")
+        app.get_by_role("button", name=T["study_generate"]).click()
+        app.get_by_role("button", name=T["study_open"]).click()
+        app.get_by_role("button", name=T["study_batch_start"]).click()
+
+        prev = app.get_by_role("button", name=T["study_prev"])
+        expect(prev).to_be_disabled()  # nothing before the first
+        app.get_by_role("button", name=T["study_skip"]).click()  # question 0 skipped
+        expect(app.get_by_text("Pytanie 1?")).to_be_visible()
+        app.get_by_label("Dobra 1").check()
+        app.get_by_role("button", name=T["study_check"]).click()
+        expect(app.get_by_text(T["study_right"])).to_be_visible()
+        prev.click()  # back to the skipped one: still open
+        expect(app.get_by_text("Pytanie 0?")).to_be_visible()
+        expect(app.get_by_role("radio", checked=True)).to_have_count(0)
+        app.get_by_role("button", name=T["study_skip"]).click()
+        expect(
+            app.get_by_text(T["study_right"])
+        ).to_be_visible()  # question 1 keeps its result
+        app.get_by_role("button", name=T["study_continue"]).click()
+        app.get_by_role("button", name=T["study_finish"]).click()  # question 2 skipped
+
+        summary = T["study_summary"].format(known=1, total=3)
+        expect(app.get_by_text(summary)).to_be_visible()  # only the answered one counts
+        app.get_by_role("button", name=T["study_repeat"]).click()
+        expect(
+            app.get_by_text("Pytanie 0?")
+        ).to_be_visible()  # the repeat has the two skipped
+    finally:
+        fake.server.shutdown()

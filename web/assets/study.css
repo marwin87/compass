@@ -1,0 +1,345 @@
+main {
+    min-width: 0;
+    height: 100vh;
+    overflow: auto;
+    padding: 22px 36px 60px;
+    background: radial-gradient(1100px 520px at 75% -12%, rgba(82, 117, 255, 0.11), transparent 70%),
+    radial-gradient(700px 500px at 0% 100%, rgba(121, 92, 255, 0.06), transparent 70%), var(--bg);
+}
+
+.sthead {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.sthead h1 {
+    font-size: 22px;
+    margin: 0;
+    letter-spacing: -0.01em;
+}
+
+.stwrap {
+    max-width: 1180px;
+}
+
+.stcard {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 18px;
+    margin-bottom: 16px;
+}
+
+.sttools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+}
+
+.sthint,
+.ststatus {
+    font-size: 13px;
+    color: var(--muted);
+    margin: 10px 0 0;
+}
+
+.stintro {
+    color: var(--muted);
+    margin: 0 0 16px;
+}
+
+.sth2 {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 6px 0 14px;
+}
+
+.sth2 h2 {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--faint);
+    margin: 0;
+}
+
+.stlist {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 10px;
+}
+
+.strow {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 14px 16px;
+}
+
+.stinfo {
+    flex: 1 1 240px;
+    min-width: 0;
+}
+
+.stname {
+    font-weight: 600;
+    font-size: 15.5px;
+    overflow-wrap: anywhere;
+}
+
+.stmeta {
+    font-size: 12px;
+    margin: 2px 0 8px;
+}
+
+.bar {
+    height: 6px;
+    border-radius: 999px;
+    background: var(--raise);
+    overflow: hidden;
+}
+
+.bar span {
+    display: block;
+    height: 100%;
+    background: var(--grad);
+    border-radius: 999px;
+    transition: width 0.2s var(--ease);
+}
+
+.stact {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.stdone {
+    color: var(--ok);
+    font-size: 12px;
+    font-weight: 600;
+    margin-left: 8px;
+}
+
+.flash {
+    padding: 30px 32px;
+}
+
+.flashlabel {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--faint);
+}
+
+.flashq {
+    font-size: 24px;
+    line-height: 1.4;
+    font-weight: 600;
+    margin: 6px 0 18px;
+    overflow-wrap: anywhere;
+}
+
+.flash .stact {
+    margin-top: 6px;
+}
+
+@media (max-width: 560px) {
+    .flashq {
+        font-size: 19px;
+    }
+}
+
+.ststatus:empty {
+    display: none;
+}
+
+.stchip {
+    display: inline-block;
+    margin-left: 8px;
+    padding: 1px 8px;
+    border: 1px solid currentColor;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    vertical-align: middle;
+}
+
+.stchip.ok {
+    color: var(--ok);
+}
+
+.stchip.old {
+    color: var(--accent-light);
+}
+
+.ststate {
+    font-size: 13px;
+    color: var(--muted);
+    margin: 0 0 14px;
+}
+
+.ststate p {
+    margin: 0 0 4px;
+}
+
+.ststate.ok {
+    color: var(--ok);
+}
+
+.sttitle {
+    display: block;
+    font-weight: 400;
+    font-size: 13.5px;
+    color: var(--muted);
+    margin-top: 2px;
+}
+
+.flash .sthint {
+    margin: 0 0 12px;
+}
+
+.qopts {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+.qopt {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 11px 14px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--raise);
+    cursor: pointer;
+    overflow-wrap: anywhere;
+    line-height: 1.45;
+}
+
+.qopt:hover:has(input:not(:disabled)) {
+    border-color: var(--line-strong);
+}
+
+.qopt:has(input:checked) {
+    border-color: var(--accent);
+}
+
+.qopt input {
+    margin-top: 3px;
+    flex: none;
+    accent-color: var(--accent);
+}
+
+.qopt input:disabled,
+.qopt:has(input:disabled) {
+    cursor: default;
+}
+
+.qopt.right,
+.qopt.right:has(input:checked) {
+    border-color: var(--ok);
+    background: color-mix(in srgb, var(--ok) 12%, var(--raise));
+}
+
+.qopt.wrong,
+.qopt.wrong:has(input:checked) {
+    border-color: var(--danger);
+    background: var(--danger-soft);
+}
+
+.qres {
+    margin: 0 0 16px;
+    line-height: 1.55;
+}
+
+.qres.ok strong {
+    color: var(--ok);
+}
+
+.qres.bad strong {
+    color: var(--danger);
+}
+
+.qres p {
+    margin: 6px 0 0;
+}
+
+.qtext {
+    flex: 1;
+    min-width: 0;
+}
+
+.qflag {
+    flex: none;
+    margin-left: auto;
+    display: inline-flex;
+}
+
+.qopt.right .qflag {
+    color: var(--ok);
+}
+
+.qopt.wrong .qflag {
+    color: var(--danger);
+}
+
+.sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.sth2 {
+    flex-wrap: wrap;
+}
+
+.sth2 .btn {
+    flex: none;
+    white-space: nowrap;
+}
+
+.sth2 h2 {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 900px) {
+    main {
+        padding: 14px 14px 40px;
+    }
+}
+
+.slogo {
+    display: block;
+    color: inherit;
+    text-decoration: none;
+}
+
+.flash .aistrip {
+    padding: 0 0 16px;
+}
+
+.flash .aierr {
+    padding: 0;
+    margin: 0 0 14px;
+    font-size: 14px;
+}
+
+.flash .aithink {
+    justify-content: center;
+}

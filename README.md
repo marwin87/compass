@@ -6,7 +6,7 @@
 **Compass is an AI-powered** personal knowledge base that keeps all your notes in one place. Find anything in seconds with just a few keystrokes, or ask AI questions and get answers grounded in your own notes, with clear references to the sources it used. Each Compass instance is dedicated to a single user.
 
 - **Chat with your notes:** ask in plain language; the answer is written only from your notes and marks each statement with a numbered citation like `[1]`; the numbers match the **Sources** list under the answer, and clicking one opens that note. This is retrieval-augmented generation (RAG), described in [How the AI works](#how-the-ai-works).
-- **AI that stays optional:** translate a note PL↔EN, summarize it, see the notes closest to it in meaning, and turn a Word file, a PDF, a text file or an image (photo, screenshot, scan) into notes with a suggested category and tags. All of it is off by default; with AI off the app looks and works exactly as without it.
+- **AI that stays optional:** translate a note PL↔EN, summarize it, see the notes closest to it in meaning, study from your notes with multiple-choice questions, and turn a Word file, a PDF, a text file or an image (photo, screenshot, scan) into notes with a suggested category and tags. All of it is off by default; with AI off the app looks and works exactly as without it.
 - **Your models, your choice:** OpenRouter or a local, OpenAI-compatible server (Ollama, LM Studio). With a local model your notes never leave the machine.
 - **A Trash, not a delete button:** a deleted note waits in the Trash (side panel) until you restore it, delete it for good or the Trash empties itself after a set number of days. AI never sees what is in it.
 - **Fast, forgiving search:** results ranked by relevance (exact tag, then title, then body); typos and missing Polish letters are forgiven (`zlozonosc` finds "złożoność").
@@ -42,6 +42,19 @@ Status: early development (see `context/foundation/roadmap.md` and `context/foun
     <td align="center" valign="top" width="33%">
       <a href="docs/screenshots/ai-summary.png"><img src="docs/screenshots/ai-summary.png" alt="AI summary of a long note" width="100%"></a><br>
       <sub><b>AI summary above the note</b></sub>
+    </td>
+  </tr>
+</table>
+
+<table>
+  <tr>
+    <td align="center" valign="top" width="50%">
+      <a href="docs/screenshots/study-overview.png"><img src="docs/screenshots/study-overview.png" alt="Study mode: categories with progress and whether the questions are up to date" width="100%"></a><br>
+      <sub><b>Study mode: categories, progress, up-to-date or not</b></sub>
+    </td>
+    <td align="center" valign="top" width="50%">
+      <a href="docs/screenshots/study-question.png"><img src="docs/screenshots/study-question.png" alt="Study mode: a translated multiple-choice question, answered, with the explanation" width="100%"></a><br>
+      <sub><b>A question, translated, checked, with the explanation</b></sub>
     </td>
   </tr>
 </table>
@@ -109,7 +122,7 @@ cookie. Your notes, tags and search are not translated and work the same in both
 ## Settings
 
 The **Settings** page (`/settings`, from the side panel) has Appearance (theme, language, reading text size and
-width, default list order, and with AI on: block the page during AI work and show related notes), Categories and Tags (search, rename, merge, delete), Trash (how many days a deleted note stays there), Backup (export and import),
+width, default list order, and with AI on: block the page during AI work, show related notes and turn the study mode on or off), Categories and Tags (search, rename, merge, delete), Trash (how many days a deleted note stays there), Backup (export and import),
 Keyboard shortcuts (the same list opens anywhere with `?`; `T` flips the theme), a Danger zone (clear all data) and About (version, counts, database size and path). Preferences are stored on the server (`GET`/`PUT /api/settings`),
 so they follow you between browsers; the language is a cookie.
 
@@ -140,6 +153,18 @@ can be deleted).
   never changed) and marked as outdated once you edit the note.
 - **Translate PL↔EN:** the translate button in a note opens a preview (the note is never changed). The direction
   (`PL→EN` or `EN→PL`) is guessed from the note and a swap button reverses it. Code blocks, inline code and URLs are kept as they are.
+- **Study mode:** the **Study mode** button in the side panel opens `/study`, a page in the same shell as the notes (logo, name,
+  Settings, shortcuts and Log out stay; the menu lists the categories with their progress). **Generate questions** writes
+  multiple-choice questions (3 to 5 options, one or several right) for every note that has none; **Regenerate** redoes one category
+  or all of them (it asks first, and clears that progress). A category is a course cut into batches of 10 questions, each titled
+  after the notes it comes from. You tick the options and press Check: the **server grades** (the right answers never reach
+  the browser before you answer) and shows an explanation. **Back** and **Skip** move through a batch; a skipped question counts
+  as not known, and "Repeat" runs the missed ones again. The per-category and per-batch progress can be reset. The page says which
+  categories are up to date, which have notes without questions and which have notes changed since the questions were written.
+  Every question has its own **Translate** button (question and options; the explanation after the answer). Questions are
+  generated once and kept, so they stay the same between sessions. Settings → Appearance can switch the mode off (on by default,
+  only offered with AI on): the button disappears and `/study` redirects to the notes. The model can get a fact wrong, so the
+  questions are as good as the notes and the model you use.
 - **Import a file as notes:** Settings → Load Data takes a Word (`.docx`), **PDF**, `.txt` or `.md` file, or an **image** (`.png`, `.jpg`, `.webp`: a photo, screenshot or scan), splits it into
   self-contained notes and suggests a category and tags from the existing ones; you review the proposals before anything is saved.
   An image is read by the **Vision model** you set in Settings → AI features (text, tables, and diagrams or flows with labels
@@ -160,7 +185,7 @@ e.g. Ollama at `localhost:11434/v1` (`ollama pull nomic-embed-text` for embeddin
 
 Compass talks to one **OpenAI-compatible API** (`/chat/completions` and `/embeddings`), either OpenRouter or a local server. It uses only the Python standard library for the model calls (`urllib`): no SDK, no vector database, no numpy. The one extra library is `pypdf` (with Pillow), which reads PDFs. The API key lives only in the server's environment; it is never stored in settings and never returned by the API. A failing provider shows a clear message (not enabled, not configured, timeout, provider error) and never breaks the app or changes your notes.
 
-Translate and summarize are a single model call on one note. **Import** reads a file into text blocks (Word and text files by their own parsers, a PDF with `pypdf`, an image or a scanned PDF page through the vision model), cuts them into parts of about 8,000 characters, and asks the model to write self-contained Markdown notes with a category and tags chosen from the existing ones first (parts run side by side and each note is streamed to the review screen as soon as it is written); a second call per part lists what the notes missed. Nothing is saved until you confirm.
+Translate and summarize are a single model call on one note. **Study questions** are one call per note (a JSON array, at most 8 questions, options shuffled by the server); translating a question is one call too. **Import** reads a file into text blocks (Word and text files by their own parsers, a PDF with `pypdf`, an image or a scanned PDF page through the vision model), cuts them into parts of about 8,000 characters, and asks the model to write self-contained Markdown notes with a category and tags chosen from the existing ones first (parts run side by side and each note is streamed to the review screen as soon as it is written); a second call per part lists what the notes missed. Nothing is saved until you confirm.
 
 **The chat is the core of the AI and is a RAG pipeline:**
 
@@ -249,7 +274,7 @@ summary was written. Notes without a summary have no such field, so a file witho
 
 Saved chat conversations are one more optional top-level field, `"conversations"`: each has a `title`, `created_at` and `messages`
 (`role`, `text`, `created_at` and, for answers, `sources` as `{"note": <id in this file or null>, "title": "…"}`). A file without
-conversations is exactly as before. The chat index is not exported; it is rebuilt from the notes.
+conversations is exactly as before. The chat index is not exported; it is rebuilt from the notes. **Study questions and their progress are not exported** either: importing a file or clearing all data removes them, and **Generate** writes new ones.
 
 ## Import
 

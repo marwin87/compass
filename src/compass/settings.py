@@ -56,6 +56,9 @@ SPEC: dict[str, Setting] = {
     "show_related": Setting(
         True, _bool
     ),  # related notes under an open note (Appearance; only with AI on)
+    "study_mode": Setting(
+        True, _bool
+    ),  # the study mode: its sidebar link and page (Appearance; only with AI on)
     "trash_days": Setting(
         0, _int_between(0, 365)
     ),  # days a note stays in the Trash before it is deleted for good; 0 = never (the default)

@@ -93,6 +93,164 @@ TRANSLATION = (
 )
 
 
+# Study mode: the questions the stub "writes" for a note (by its title); (question, options, right indexes, why)
+STUDY = {
+    "B-drzewo od środka (długa notatka)": [
+        (
+            "Ile poziomów ma zwykle B-drzewo, nawet przy miliardzie wierszy?",
+            ["3–4", "około 100", "tyle, ile wierszy", "dokładnie 10"],
+            [0],
+            "Drzewo jest płytkie, więc szukanie robi tylko kilka kroków.",
+        ),
+        (
+            "Co się dzieje z węzłem B-drzewa, który się przepełni?",
+            [
+                "Dzieli się na dwa, a środkowy klucz idzie wyżej",
+                "Jest usuwany",
+                "Cała tabela jest przebudowywana",
+            ],
+            [0],
+            "Podział węzła utrzymuje drzewo zrównoważone.",
+        ),
+    ],
+    "Indeks w bazie danych": [
+        (
+            "Który typ indeksu obsługuje tylko porównania równościowe?",
+            ["B-tree", "Hash", "Indeks złożony"],
+            [1],
+            "Hash nie zachowuje kolejności, więc nie nadaje się do zakresów.",
+        ),
+        (
+            "Czym płacimy za dodatkowe indeksy?",
+            [
+                "Wolniejszymi odczytami",
+                "Wolniejszymi INSERT i UPDATE oraz większym miejscem",
+                "Utratą danych",
+            ],
+            [1],
+            "Każdy indeks trzeba zaktualizować przy zapisie.",
+        ),
+    ],
+    "SQL: JOIN w pigułce": [
+        (
+            "Który JOIN zwraca wszystkie wiersze z lewej tabeli, a brakujące z prawej jako NULL?",
+            ["INNER JOIN", "LEFT JOIN", "FULL OUTER JOIN", "CROSS JOIN"],
+            [1],
+            "LEFT JOIN nie gubi wierszy z lewej strony.",
+        ),
+        (
+            "Który JOIN zwraca tylko pasujące wiersze z obu tabel?",
+            ["INNER JOIN", "LEFT JOIN", "FULL OUTER JOIN"],
+            [0],
+            "INNER JOIN odrzuca wiersze bez pary.",
+        ),
+    ],
+    "Transakcje i ACID": [
+        (
+            "Co oznacza litera A w skrócie ACID?",
+            ["Atomicity: całość albo nic", "Availability", "Authorization"],
+            [0],
+            "Transakcja wykonuje się w całości albo wcale.",
+        ),
+        (
+            "Które poziomy izolacji wymienia notatka?",
+            ["READ COMMITTED", "REPEATABLE READ", "SERIALIZABLE", "READ NOTHING"],
+            [0, 1, 2],
+            "Trzy pierwsze to standardowe poziomy izolacji.",
+        ),
+    ],
+    "Normalizacja (1NF–3NF)": [
+        (
+            "Czego wymaga pierwsza postać normalna (1NF)?",
+            [
+                "Wartości atomowych",
+                "Braku zależności przechodnich",
+                "Braku zależności od części klucza",
+            ],
+            [0],
+            "1NF: wartości atomowe, 2NF: brak zależności od części klucza.",
+        ),
+        (
+            "Czy denormalizacja bywa uzasadniona?",
+            ["Nigdy", "Tak, jako świadomy wybór dla wydajności"],
+            [1],
+            "Kosztem redundancji kupujemy szybsze odczyty.",
+        ),
+    ],
+    "Szybkie notatki o SQL": [
+        (
+            "Co pokazuje EXPLAIN?",
+            ["Plan zapytania", "Historię zmian tabeli", "Rozmiar bazy"],
+            [0],
+            "Plan mówi, czy zapytanie używa indeksu.",
+        ),
+        (
+            "Czy LIMIT bez ORDER BY daje przewidywalne wiersze?",
+            ["Tak", "Nie, wiersze są przypadkowe"],
+            [1],
+            "Bez ORDER BY kolejność nie jest gwarantowana.",
+        ),
+    ],
+    "Wyszukiwanie binarne": [
+        (
+            "Jaka jest złożoność wyszukiwania binarnego?",
+            ["O(n)", "O(log n)", "O(n²)"],
+            [1],
+            "Zakres dzieli się na pół w każdym kroku.",
+        ),
+        (
+            "Czego wymaga wyszukiwanie binarne?",
+            [
+                "Posortowanej tablicy",
+                "Tablicy haszującej",
+                "Unikalnych kluczy tekstowych",
+            ],
+            [0],
+            "Bez porządku nie wiadomo, w którą połowę iść.",
+        ),
+    ],
+    "Złożoność obliczeniowa (Big O)": [
+        (
+            "Którą złożoność ma pętla w pętli?",
+            ["O(n)", "O(n log n)", "O(n²)"],
+            [2],
+            "Dwie zagnieżdżone pętle po n elementach.",
+        ),
+        (
+            "Dla jakiego przypadku zwykle podaje się Big O?",
+            ["Najlepszego", "Najgorszego", "Losowego"],
+            [1],
+            "Opisuje wzrost czasu lub pamięci w najgorszym przypadku.",
+        ),
+    ],
+}
+STUDY_SHOWN = "Który JOIN zwraca wszystkie wiersze z lewej tabeli, a brakujące z prawej jako NULL?"
+STUDY_TRANSLATED = {  # the one question the "Translate" shot shows
+    "question": "Which JOIN returns all rows from the left table, and the missing ones from the right as NULL?",
+    "options": ["INNER JOIN", "LEFT JOIN", "FULL OUTER JOIN", "CROSS JOIN"],
+    "explanation": "LEFT JOIN does not lose rows from the left side.",
+}
+
+
+def study_cards(title: str) -> str:
+    """The questions for a note; a note without hand-written ones gets one plain question (those
+    categories only show their counts)."""
+    cards = STUDY.get(title) or [
+        (
+            f"Czego dotyczy notatka „{title}”?",
+            [title, "Przepis kulinarny", "Plan podróży"],
+            [0],
+            "Tytuł notatki mówi, o czym jest.",
+        )
+    ]
+    return json.dumps(
+        [
+            {"question": q, "options": o, "correct": c, "explanation": why}
+            for q, o, c, why in cards
+        ]
+    )
+
+
 CHAT_QUESTION = "Dlaczego funkcja w WHERE wyłącza indeks?"
 CHAT_ANSWER = (
     "Funkcja na kolumnie w `WHERE` wyłącza zwykły indeks, więc baza czyta całą tabelę zamiast iść po "
@@ -120,6 +278,9 @@ class FakeModel(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def _reply(self, text: str) -> None:
+        self._send(json.dumps({"choices": [{"message": {"content": text}}]}).encode())
+
     def do_POST(self) -> None:
         payload = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         if self.path.endswith("/embeddings"):
@@ -130,6 +291,15 @@ class FakeModel(BaseHTTPRequestHandler):
             return self._send(json.dumps({"data": rows}).encode())
         messages = payload["messages"]
         system = messages[0]["content"]
+        if system.startswith(
+            "Write multiple-choice"
+        ):  # study mode: questions for one note
+            title = messages[-1]["content"].split("\n", 1)[0].removeprefix("# ")
+            return self._reply(study_cards(title))
+        if system.startswith("Translate the study question"):
+            asked = json.loads(messages[-1]["content"])
+            same = asked["question"] == STUDY_SHOWN
+            return self._reply(json.dumps(STUDY_TRANSLATED if same else asked))
         if system.startswith(
             "You are a friendly assistant"
         ):  # the chat: cite the excerpts it was given
@@ -218,6 +388,30 @@ def seed(url: str, stub_port: int) -> None:
         "POST", "/api/ai/index"
     ) as r:  # build the chat index now, not at the first question
         assert r.status_code == 200 and '"error"' not in "".join(r.iter_lines())
+    study(api)
+
+
+def study(api: httpx.Client) -> None:
+    """Study mode: questions for two categories (the rest stay without, so the page says so) and a few
+    right answers, so the progress bars have something to show."""
+    ids = {c["name"]: c["id"] for c in api.get("/api/categories").json()}
+    for name in ("Bazy danych", "Algorytmy", "Nauka", "Programming", "Zdrowie"):
+        r = api.post("/api/study/generate", params={"category": ids[name]})
+        assert r.status_code == 200 and r.json()["failed"] == 0, r.text
+    right = {  # question -> the texts of its right options
+        q: [o[i] for i in c] for cards in STUDY.values() for q, o, c, _ in cards
+    }
+    for name, answered in (("Bazy danych", 6), ("Algorytmy", 4)):
+        for card in api.get(f"/api/study/{ids[name]}/batches/0").json()[:answered]:
+            choice = [
+                k
+                for k, text in enumerate(card["options"])
+                if text in right[card["question"]]
+            ]
+            r = api.post(
+                f"/api/study/cards/{card['id']}/answer", json={"choice": choice}
+            )
+            assert r.status_code == 200 and r.json()["correct"], r.text
 
 
 # ===== C. steps (edit): the screenshots ====================================================================
@@ -289,6 +483,28 @@ def steps(page: Page, url: str) -> None:
     detail.get_by_role("button", name="Edit", exact=True).click()
     page.get_by_placeholder("Title").wait_for()
     shot(page, "editor")
+
+    # study mode: the overview of the categories, then a question (translated, answered)
+    page.get_by_role("link", name="Study mode").click()
+    expect(page.get_by_role("heading", name="Study mode", level=1)).to_be_visible()
+    expect(page.get_by_text("Mastered: 6 of 12")).to_be_visible()
+    shot(page, "study-overview")
+    page.locator("#studynav").get_by_role(
+        "button", name=re.compile("Bazy danych")
+    ).click()
+    page.get_by_role("button", name="Start").first.click()
+    skip = page.get_by_role("button", name="Skip")
+    for _ in range(10):  # to the question the shot is about
+        if page.get_by_text(STUDY_SHOWN).count():
+            break
+        skip.click()
+    expect(page.get_by_text(STUDY_SHOWN)).to_be_visible()
+    page.get_by_role("button", name="Translate PL→EN").click()
+    expect(page.get_by_text(STUDY_TRANSLATED["question"])).to_be_visible()
+    page.get_by_label("LEFT JOIN", exact=True).check()
+    page.get_by_role("button", name="Check").click()
+    expect(page.get_by_text(STUDY_TRANSLATED["explanation"])).to_be_visible()
+    shot(page, "study-question")
 
     # settings
     page.goto("/settings")

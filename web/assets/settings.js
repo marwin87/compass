@@ -127,6 +127,15 @@ const related = segmented(
     (v) => change("show_related", v, (x) => related.set(x)),
 );
 $("#ctl-related").append(related.el);
+const studyMode = segmented(
+    [
+        [true, tr("ai_on")],
+        [false, tr("ai_off")],
+    ],
+    SETTINGS.study_mode,
+    (v) => change("study_mode", v, (x) => studyMode.set(x)),
+);
+$("#ctl-study").append(studyMode.el);
 const trashDays = segmented(
     [
         [7, tr("trash_n_days", {n: 7})],
