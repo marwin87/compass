@@ -332,7 +332,11 @@ async function startBatch(/** @type {number} */ n) {
 
 function run(/** @type {any[]} */ cards) {
     state.page = "session";
-    state.run = cards;
+    state.run = [...cards]; // a random order on every run (the server's batch keeps its fixed one)
+    for (let i = state.run.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [state.run[i], state.run[j]] = [state.run[j], state.run[i]];
+    }
     state.i = 0;
     state.results = new Map(); // card id → the answer given in this run, for going back
     nextCard(0);

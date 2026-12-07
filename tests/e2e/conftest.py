@@ -148,6 +148,8 @@ def clean(base_url: str) -> None:
 @pytest.fixture
 def app(page: Page, base_url: str) -> Page:
     """A page that is already logged in and sitting on the notes page."""
+    # The study page shuffles a batch with Math.random; just below 1 keeps the order, so tests can count on it.
+    page.add_init_script("Math.random = () => 0.9999999")
     page.goto("/login")
     page.get_by_placeholder("Hasło").fill(PASSWORD)
     page.get_by_role("button", name="Zaloguj").click()
