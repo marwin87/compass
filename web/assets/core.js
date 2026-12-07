@@ -565,6 +565,8 @@ const SHORTCUTS = [
     [["?"], "sc_help"],
     [["Esc"], "sc_clear"],
     [["Esc"], "sc_reading_exit"],
+    [["A", "–", "F"], "sc_study_pick"],
+    [["Enter"], "sc_study_enter"],
 ];
 const shortcutRows = () => [
     ...SHORTCUTS.map(([keys, label]) =>
