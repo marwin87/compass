@@ -9,14 +9,17 @@ from starlette.responses import StreamingResponse
 from compass import ai, api, notes, settings
 from compass.ai import chat
 from compass.importing import docx, importer
-from compass.notes import categories, summaries, transfer
+from compass.notes import categories, study, summaries, transfer
 
 export_router = APIRouter(prefix="/api/export")
 import_router = APIRouter(prefix="/api/import")
 
 
 def _export_note(
-    n: notes.Note, names: dict[int, str | None], kept: dict[int, summaries.Summary]
+    n: notes.Note,
+    names: dict[int, str | None],
+    kept: dict[int, summaries.Summary],
+    cards: dict[int, list[study.ExportCard]],
 ) -> dict[str, object]:
     item: dict[str, object] = {
         "id": n.id,
@@ -30,6 +33,8 @@ def _export_note(
         n.id in kept
     ):  # only notes that have one, so a file without summaries is as it always was
         item["summary"] = kept[n.id].model_dump()
+    if n.id in cards:  # likewise: only notes that have questions
+        item["study"] = [c.model_dump() for c in cards[n.id]]
     return item
 
 
@@ -39,6 +44,7 @@ def export_notes() -> Response:
     now = datetime.now(UTC)
     items = notes.export_all()
     kept = summaries.all_by_note()
+    cards = study.all_by_note()
     all_categories = categories.list_categories()
     names = {c.id: (None if c.default else c.name) for c in all_categories}
     document = {
@@ -46,7 +52,7 @@ def export_notes() -> Response:
         "exported_at": now.isoformat(timespec="seconds"),
         "count": len(items),
         "categories": [c.name for c in all_categories if not c.default],
-        "notes": [_export_note(n, names, kept) for n in items],
+        "notes": [_export_note(n, names, kept, cards) for n in items],
     }
     if (
         saved := chat.export_all()

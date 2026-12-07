@@ -18,6 +18,7 @@ from compass.notes import (
     ParsedSummary,
     categories,
     normalize_tags,
+    study,
 )
 from compass.notes.summaries import MAX_SUMMARY
 
@@ -55,6 +56,52 @@ def _parse_summary(index: int, raw: object) -> ParsedSummary | None:
     except ValueError:
         raise _bad(index, "summary") from None
     return ParsedSummary(text, created_at, stale)
+
+
+def _parse_study(index: int, raw: object) -> tuple[study.ExportCard, ...]:
+    """The optional `study` of a note: its questions, as the model wrote them and as the user got on."""
+    if raw is None:
+        return ()
+    if not isinstance(raw, list) or len(raw) > study.MAX_PER_NOTE:
+        raise _bad(index, "study")
+    out = []
+    for item in raw:
+        if not isinstance(item, dict):
+            raise _bad(index, "study")
+        q, options, right = (
+            item.get("question"),
+            item.get("options"),
+            item.get("correct"),
+        )
+        why, known, stale = (
+            item.get("explanation"),
+            item.get("known"),
+            item.get("stale"),
+        )
+        ok = (
+            isinstance(q, str)
+            and 1 <= len(q.strip()) <= study.MAX_QUESTION
+            and isinstance(options, list)
+            and 2 <= len(options) <= study.MAX_OPTIONS
+            and all(
+                isinstance(o, str) and 1 <= len(o.strip()) <= study.MAX_OPTION
+                for o in options
+            )
+            and len(set(options)) == len(options)
+            and isinstance(right, list)
+            and 1 <= len(right) < len(options)  # one right, not all of them
+            and all(type(i) is int and 0 <= i < len(options) for i in right)
+            and len(set(right)) == len(right)
+            and isinstance(why, str)
+            and len(why) <= study.MAX_EXPLANATION
+            and isinstance(known, bool)
+            and isinstance(stale, bool)
+            and _iso(item.get("created_at"))
+        )
+        if not ok:
+            raise _bad(index, "study")
+        out.append(study.ExportCard.model_validate(item))
+    return tuple(out)
 
 
 def _parse_tags(index: int, raw: object) -> list[str]:
@@ -110,6 +157,7 @@ def _parse_note(index: int, raw: object) -> ParsedNote:
         _parse_category(index, raw.get("category")),
         _parse_summary(index, raw.get("summary")),
         raw["id"] if _is_int(raw.get("id")) else None,
+        _parse_study(index, raw.get("study")),
     )
 
 

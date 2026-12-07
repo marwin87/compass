@@ -8,7 +8,7 @@ from typing import Any
 from pydantic import BaseModel
 
 from compass.db import index_note, now, session, unindex_note
-from compass.notes import categories, summaries
+from compass.notes import categories, study, summaries
 from compass.search import fold, fuzzy_terms, rank_key, words
 
 LIMIT = 50
@@ -76,6 +76,7 @@ class ParsedNote:
     file_id: int | None = (
         None  # the id the note had in the file: conversations point at it
     )
+    cards: tuple[study.ExportCard, ...] = ()  # its study questions
 
 
 class TrashedNote(Note):
@@ -565,6 +566,8 @@ def replace_all(
                 summaries.insert(
                     conn, note_id, p.summary.text, p.summary.created_at, fresh
                 )
+            if p.cards:  # stale ones keep a digest nothing matches
+                study.insert(conn, note_id, p.cards, summaries.digest(p.title, p.body))
         for c in conversations:
             cid = conn.execute(
                 "INSERT INTO conversations(title, created_at) VALUES (?, ?)",

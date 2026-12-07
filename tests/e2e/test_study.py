@@ -373,3 +373,28 @@ def test_questions_can_be_skipped_and_revisited_and_a_skipped_one_is_not_known(
         ).to_be_visible()  # the repeat has the two skipped
     finally:
         fake.server.shutdown()
+
+
+def test_a_backup_brings_the_questions_and_the_progress_back(
+    app: Page, api: httpx.Client, model: Fake
+) -> None:
+    add_note(api, unique("nauka"))
+    app.goto("/study")
+    app.get_by_role("button", name=T["study_generate"]).click()
+    app.get_by_role("button", name=T["study_open"]).click()
+    app.get_by_role("button", name=T["study_batch_start"]).click()
+    app.get_by_label("Dobra 0").check()
+    app.get_by_role("button", name=T["study_check"]).click()
+    expect(app.get_by_text(T["study_right"])).to_be_visible()
+
+    backup = api.get("/api/export").text
+    assert '"study"' in backup  # the questions are in the file
+    assert api.delete("/api/data").status_code == 204
+    assert api.post("/api/import", content=backup).status_code == 200
+
+    app.goto("/study")
+    app.get_by_role("button", name=T["study_open"]).click()
+    expect(
+        app.get_by_text(known(1))
+    ).to_be_visible()  # 8 questions, one known: no new generating
+    assert len(model.requests) == 1

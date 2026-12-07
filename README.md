@@ -162,7 +162,7 @@ can be deleted).
   as not known, and "Repeat" runs the missed ones again. The per-category and per-batch progress can be reset. The page says which
   categories are up to date, which have notes without questions and which have notes changed since the questions were written.
   Every question has its own **Translate** button (question and options; the explanation after the answer). Questions are
-  generated once and kept, so they stay the same between sessions. Settings → Appearance can switch the mode off (on by default,
+  generated once and kept, so they stay the same between sessions, and they are part of the backup (see [Export](#export)). Settings → Appearance can switch the mode off (on by default,
   only offered with AI on): the button disappears and `/study` redirects to the notes. The model can get a fact wrong, so the
   questions are as good as the notes and the model you use.
 - **Import a file as notes:** Settings → Load Data takes a Word (`.docx`), **PDF**, `.txt` or `.md` file, or an **image** (`.png`, `.jpg`, `.webp`: a photo, screenshot or scan), splits it into
@@ -274,7 +274,13 @@ summary was written. Notes without a summary have no such field, so a file witho
 
 Saved chat conversations are one more optional top-level field, `"conversations"`: each has a `title`, `created_at` and `messages`
 (`role`, `text`, `created_at` and, for answers, `sources` as `{"note": <id in this file or null>, "title": "…"}`). A file without
-conversations is exactly as before. The chat index is not exported; it is rebuilt from the notes. **Study questions and their progress are not exported** either: importing a file or clearing all data removes them, and **Generate** writes new ones.
+conversations is exactly as before. The chat index is not exported; it is rebuilt from the notes.
+
+Study questions are a field of their own on each note that has some, `"study"`, next to `"summary"`: a list of
+`{"question", "options", "correct", "explanation", "known", "created_at", "stale"}`. `correct` holds the indexes of the right
+options (the file has the answers, as a backup must; the study page never receives them before you answer), `known` is your
+progress and `stale` says the note was edited after the question was written. Notes without questions have no such field, and a
+file without any is exactly as before.
 
 ## Import
 

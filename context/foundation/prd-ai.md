@@ -107,9 +107,9 @@ Change flow (first slice): 1. the user opens a note in the reader; 2. chooses Tr
 
 ## Constraints & Compatibility
 
-- The export file format `compass-export` and the notes interface keep working unchanged; any new field is optional (a note's `summary`, the file's `conversations`); old export files still import.
+- The export file format `compass-export` and the notes interface keep working unchanged; any new field is optional (a note's `summary` and `study`, the file's `conversations`); old export files still import.
 - Search, including the way its index is built and rebuilt, is not changed by AI.
-- Notes are stored as before: translation saves nothing, and import creates ordinary notes. AI adds data next to them, never inside them: kept summaries, saved conversations, study questions with their progress (deleted with the note, not exported: import and "clear all data" drop them, regenerating brings them back) and a derived vector index of the notes (rebuilt from the notes, not exported).
+- Notes are stored as before: translation saves nothing, and import creates ordinary notes. AI adds data next to them, never inside them: kept summaries, saved conversations, study questions with their progress (deleted with the note, and part of the export file as a note's optional `study` field, right answers included, so a backup restores them with the progress) and a derived vector index of the notes (rebuilt from the notes, not exported).
 - Preserved behavior: everything in the current app, and the speed of search.
 
 ## Business Logic Changes

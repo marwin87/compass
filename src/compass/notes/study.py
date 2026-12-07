@@ -10,6 +10,7 @@ server grades (`answer`) and keeps the result as the card's `known` flag.
 
 import json
 import sqlite3
+from collections.abc import Sequence
 
 from pydantic import BaseModel
 
@@ -17,11 +18,30 @@ from compass.db import now, session
 from compass.notes.summaries import digest
 
 BATCH = 10
+# What a backup file may carry per note (the model writes at most 8; the others are the same limits as
+# `ai.MAX_*`, a test keeps them equal)
+MAX_PER_NOTE = 20
+MAX_QUESTION = 300
+MAX_OPTION = 300
+MAX_OPTIONS = 6
+MAX_EXPLANATION = 1000
 TITLE_NOTES = 3  # note titles named in a batch title
 TITLE_CHARS = 40
 
 # question, options, indexes of the right ones, explanation
 NewCard = tuple[str, list[str], list[int], str]
+
+
+class ExportCard(BaseModel):
+    """A question as the export file carries it, right answers included (it is a backup, not the page)."""
+
+    question: str
+    options: list[str]
+    correct: list[int]
+    explanation: str
+    known: bool
+    created_at: str
+    stale: bool  # the note had changed since the question was written
 
 
 class Card(BaseModel):
@@ -83,31 +103,84 @@ def _ordered(category_id: int) -> list[tuple[Card, str]]:
     ]
 
 
+def insert(
+    conn: sqlite3.Connection,
+    note_id: int,
+    cards: Sequence[ExportCard],
+    source_hash: str,
+) -> None:
+    """Write cards of a note inside the caller's transaction. A stale one gets a digest nothing
+    matches, so it stays stale."""
+    conn.executemany(
+        "INSERT INTO study_cards(note_id, question, options, correct, explanation, "
+        "source_hash, known, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+        [
+            (
+                note_id,
+                c.question,
+                json.dumps(c.options),
+                json.dumps(c.correct),
+                c.explanation,
+                "" if c.stale else source_hash,
+                int(c.known),
+                c.created_at,
+            )
+            for c in cards
+        ],
+    )
+
+
 def replace_for_note(note_id: int, cards: list[NewCard], source_hash: str) -> bool:
     """Swap the cards of a note for new ones (their progress is lost). False: the note is gone."""
     created_at = now()
     try:
         with session() as conn, conn:
             conn.execute("DELETE FROM study_cards WHERE note_id = ?", (note_id,))
-            conn.executemany(
-                "INSERT INTO study_cards(note_id, question, options, correct, explanation, "
-                "source_hash, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+            insert(
+                conn,
+                note_id,
                 [
-                    (
-                        note_id,
-                        q,
-                        json.dumps(options),
-                        json.dumps(right),
-                        why,
-                        source_hash,
-                        created_at,
+                    ExportCard(
+                        question=q,
+                        options=options,
+                        correct=right,
+                        explanation=why,
+                        known=False,
+                        created_at=created_at,
+                        stale=False,
                     )
                     for q, options, right, why in cards
                 ],
+                source_hash,
             )
     except sqlite3.IntegrityError:  # the note was deleted meanwhile
         return False
     return True
+
+
+def all_by_note() -> dict[int, list[ExportCard]]:
+    """The cards of every live note by note id, in study order (for the export file)."""
+    with session() as conn:
+        rows = conn.execute(
+            "SELECT c.note_id, c.question, c.options, c.correct, c.explanation, c.known, "
+            "c.created_at, c.source_hash, n.title, n.body "
+            "FROM study_cards c JOIN notes n ON n.id = c.note_id AND n.deleted_at IS NULL "
+            "ORDER BY c.id"
+        ).fetchall()
+    out: dict[int, list[ExportCard]] = {}
+    for r in rows:
+        out.setdefault(r[0], []).append(
+            ExportCard(
+                question=r[1],
+                options=json.loads(r[2]),
+                correct=json.loads(r[3]),
+                explanation=r[4],
+                known=bool(r[5]),
+                created_at=r[6],
+                stale=r[7] != digest(r[8], r[9]),
+            )
+        )
+    return out
 
 
 def sources(category_id: int, every: bool = False) -> list[tuple[int, str, str]]:
