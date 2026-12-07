@@ -299,7 +299,10 @@ class FakeModel(BaseHTTPRequestHandler):
         if system.startswith("Translate the study question"):
             asked = json.loads(messages[-1]["content"])
             same = asked["question"] == STUDY_SHOWN
-            return self._reply(json.dumps(STUDY_TRANSLATED if same else asked))
+            # the server shuffles the options, so the translation keeps the order it was asked in (the
+            # JOIN names are the same in both languages)
+            done = {**STUDY_TRANSLATED, "options": asked["options"]}
+            return self._reply(json.dumps(done if same else asked))
         if system.startswith(
             "You are a friendly assistant"
         ):  # the chat: cite the excerpts it was given
@@ -501,7 +504,7 @@ def steps(page: Page, url: str) -> None:
     expect(page.get_by_text(STUDY_SHOWN)).to_be_visible()
     page.get_by_role("button", name="Translate PL→EN").click()
     expect(page.get_by_text(STUDY_TRANSLATED["question"])).to_be_visible()
-    page.get_by_label("LEFT JOIN", exact=True).check()
+    page.get_by_label("LEFT JOIN").check()  # the label also holds the key letter
     page.get_by_role("button", name="Check").click()
     expect(page.get_by_text(STUDY_TRANSLATED["explanation"])).to_be_visible()
     shot(page, "study-question")

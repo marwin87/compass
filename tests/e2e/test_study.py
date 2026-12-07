@@ -88,12 +88,16 @@ def test_generate_answer_a_batch_and_reset(
     app.get_by_role("button", name=T["study_to_batches"]).click()
     expect(app.get_by_text(T["study_batch_done"])).to_be_visible()
     app.reload()  # the progress is on the server
-    app.get_by_role("button", name=T["study_open"]).click()
+    app.get_by_role(
+        "button", name=T["study_batch_again"]
+    ).click()  # all known: "Once more"
     expect(app.get_by_text(T["study_batch_done"])).to_be_visible()
 
+    app.get_by_role("button", name=T["study_more"]).click()  # the batch's menu
     app.get_by_role("button", name=T["study_reset"]).click()
     app.get_by_role("button", name=T["cancel"]).click()  # a reset asks first
     expect(app.get_by_text(T["study_batch_done"])).to_be_visible()
+    app.get_by_role("button", name=T["study_more"]).click()
     app.get_by_role("button", name=T["study_reset"]).click()
     app.get_by_role("button", name=T["study_confirm_yes"]).click()
     expect(app.get_by_text(T["study_batch_done"])).to_have_count(0)
@@ -131,8 +135,18 @@ def test_checkboxes_for_several_right_answers_and_a_repeat_of_mistakes(
             app.get_by_text(T["study_summary"].format(known=1, total=2))
         ).to_be_visible()
 
+        rows = app.get_by_role("listitem")  # the review: one line a question
+        expect(rows).to_have_count(2)
+        expect(rows.nth(0)).to_contain_text(
+            T["study_yours"] + ": Dobra 0"
+        )  # what was ticked
+        expect(rows.nth(0)).to_contain_text(T["study_correct_was"] + ": ")
+        expect(rows.nth(1)).to_contain_text("Dobra 1")  # a right one names its answer
+
         app.get_by_role("button", name=T["study_repeat"]).click()  # only the mistake
-        expect(app.get_by_text(T["study_card_of"].format(n=1, total=1))).to_be_visible()
+        expect(
+            app.get_by_text("1 / 1", exact=True)
+        ).to_be_visible()  # a run of the one mistake
         app.get_by_label("Dobra 0").check()
         app.get_by_label("Zła 0").check()
         app.get_by_role("button", name=T["study_check"]).click()
@@ -202,6 +216,9 @@ def test_the_page_says_whether_the_questions_are_up_to_date(
     app.reload()  # an edited note: its questions describe the old text
     expect(app.get_by_text(T["study_state_stale"].format(count=1))).to_be_visible()
     expect(app.get_by_text(T["study_outdated"], exact=True)).to_be_visible()
+    app.get_by_role(
+        "button", name=T["study_more"]
+    ).click()  # the rare actions are in a menu
     app.get_by_role("button", name=T["study_regen_cat"], exact=True).click()
     app.get_by_role("button", name=T["study_confirm_yes"]).click()
     expect(app.get_by_text(T["study_state_ok"])).to_be_visible()
@@ -367,6 +384,8 @@ def test_questions_can_be_skipped_and_revisited_and_a_skipped_one_is_not_known(
 
         summary = T["study_summary"].format(known=1, total=3)
         expect(app.get_by_text(summary)).to_be_visible()  # only the answered one counts
+        expect(app.get_by_role("listitem")).to_have_count(3)
+        expect(app.get_by_text(T["study_skipped"], exact=True)).to_have_count(2)
         app.get_by_role("button", name=T["study_repeat"]).click()
         expect(
             app.get_by_text("Pytanie 0?")
@@ -398,3 +417,83 @@ def test_a_backup_brings_the_questions_and_the_progress_back(
         app.get_by_text(known(1))
     ).to_be_visible()  # 8 questions, one known: no new generating
     assert len(model.requests) == 1
+
+
+def press_for(app: Page, label: str, digit: bool = False) -> None:
+    """Press the key of the option with this label (the server shuffles the options)."""
+    app.get_by_role("radio").first.wait_for()  # `all()` does not wait
+    names = [
+        r.get_attribute("aria-label") or r.evaluate("e => e.labels[0].textContent")
+        for r in app.get_by_role("radio").all()
+    ]
+    at = next(k for k, text in enumerate(names) if label in text)
+    app.keyboard.press(str(at + 1) if digit else "abcd"[at])
+
+
+def test_the_keyboard_picks_checks_and_goes_on(
+    app: Page, api: httpx.Client, model: Fake
+) -> None:
+    add_note(api, unique("nauka"))
+    app.goto("/study")
+    app.get_by_role("button", name=T["study_generate"]).click()
+    app.get_by_role("button", name=T["study_open"]).click()
+    app.get_by_role("button", name=T["study_batch_start"]).click()
+
+    press_for(app, "Dobra 0")  # a letter picks the option in that place
+    expect(app.get_by_role("radio", name="Dobra 0")).to_be_checked()
+    app.keyboard.press("Enter")  # checks
+    expect(app.get_by_text(T["study_right"])).to_be_visible()
+    app.keyboard.press("Enter")  # goes on
+    expect(app.get_by_text("Pytanie 1?")).to_be_visible()
+
+    press_for(app, "Zła 1", digit=True)  # digits work too: a wrong one this time
+    expect(app.get_by_role("radio", name="Zła 1")).to_be_checked()
+    app.keyboard.press("Enter")
+    expect(app.get_by_text(T["study_wrong"])).to_be_visible()
+    press_for(app, "Inna 1")  # an answered question does not change
+    expect(app.get_by_role("radio", name="Zła 1")).to_be_checked()
+
+
+def test_continue_goes_to_the_next_unfinished_batch_and_the_bar_jumps(
+    app: Page, api: httpx.Client, model: Fake
+) -> None:
+    add_note(api, unique("nauka"))
+    app.goto("/study")
+    app.get_by_role("button", name=T["study_generate"]).click()
+    expect(app.get_by_text(T["study_resume"], exact=True)).to_be_visible()
+    app.get_by_role("button", name=T["study_continue"]).click()  # the hero's button
+    expect(app.get_by_text("Pytanie 0?")).to_be_visible()
+    expect(app.get_by_text(f"1 / {QUESTIONS}", exact=True)).to_be_visible()
+
+    segment = T["study_card_of"].format(n=3, total=QUESTIONS)
+    app.get_by_role("button", name=segment).click()  # a click on the bar jumps there
+    expect(app.get_by_text("Pytanie 2?")).to_be_visible()
+    expect(app.get_by_role("button", name=segment)).to_have_attribute(
+        "aria-current", "step"
+    )
+
+
+def test_a_category_without_questions_has_its_own_generate_button(
+    app: Page, api: httpx.Client, model: Fake
+) -> None:
+    other = api.post("/api/categories", json={"name": unique("inna")}).json()["id"]
+    add_note(api, unique("nauka"))
+    assert (
+        api.post(
+            "/api/notes",
+            json={
+                "title": unique("druga"),
+                "body": "inna",
+                "tags": [],
+                "category_id": other,
+            },
+        ).status_code
+        == 201
+    )
+    assert api.post("/api/study/generate", params={"category": 1}).status_code == 200
+    app.goto("/study")
+    own = app.get_by_role("button", name=T["study_gen_cat"])
+    expect(own).to_have_count(1)  # only the category that has none
+    own.click()
+    expect(app.get_by_role("button", name=T["study_gen_cat"])).to_have_count(0)
+    expect(app.get_by_role("button", name=T["study_open"])).to_have_count(2)

@@ -9,8 +9,8 @@ const STUDY_ERRORS = {
 };
 const NO_PROGRESS = {total: 0, known: 0, stale: 0, notes: 0};
 
-/** @type {{cats: any[], prog: Map<number, any>, cat: any, batches: any[], n: number, all: any[], run: any[], i: number, results: Map<number, any>, busy: boolean, status: any, page: string, tr: any, tjob: number, swapped: boolean, picked: number[]}} */
-const state = {cats: [], prog: new Map(), cat: null, batches: [], n: 0, all: [], run: [], i: 0, results: new Map(), busy: false, status: null, page: "home", tr: null, tjob: 0, swapped: false, picked: []};
+/** @type {{cats: any[], prog: Map<number, any>, cat: any, batches: any[], n: number, all: any[], run: any[], i: number, results: Map<number, any>, busy: boolean, status: any, page: string, next: any, keys: any, tr: any, tjob: number, swapped: boolean, picked: number[]}} */
+const state = {cats: [], prog: new Map(), cat: null, batches: [], n: 0, all: [], run: [], i: 0, results: new Map(), busy: false, status: null, page: "home", next: null, keys: null, tr: null, tjob: 0, swapped: false, picked: []};
 const closeMenu = wireShell(); // the slide-in menu and the shortcuts button (core.js)
 const view = $("#stview");
 const catName = (/** @type {any} */ c) => (c.default ? tr("category_default") : c.name);
@@ -92,34 +92,68 @@ async function showHome() {
     } catch {
         return failed(showHome);
     }
+    await findNext();
     drawHome();
     drawSide();
 }
 
+// Where to go on: the category in progress (else the first one not finished) and its first unfinished batch.
+async function findNext() {
+    state.next = null;
+    const open = state.cats.filter((c) => {
+        const p = state.prog.get(c.id);
+        return p && p.known < p.total;
+    });
+    const cat = open.find((c) => state.prog.get(c.id).known > 0) || open[0];
+    if (!cat) return;
+    try {
+        const batches = await getJson("/api/study/" + cat.id + "/batches");
+        const batch = batches.find((/** @type {any} */ b) => b.known < b.total);
+        if (batch) state.next = {cat, batches, batch};
+    } catch {
+        // the shortcut is optional: without it the categories are still there
+    }
+}
+
+const ring = (/** @type {number} */ known, /** @type {number} */ total, big = false) =>
+    h("div", {class: "ring" + (big ? " big" : "") + (total && known === total ? " done" : ""), style: "--p:" + pct(known, total), role: "img", "aria-label": pct(known, total) + "%"}, h("b", null, big ? known + "/" + total : pct(known, total) + "%"));
+
 function drawHome() {
     state.status = h("p", {class: "ststatus", role: "status"});
     const withNotes = state.cats.filter((c) => c.count > 0);
+    const intro = h("p", {class: "stintro"}, tr("study_intro"));
     view.replaceChildren(
-        h("p", {class: "stintro"}, tr("study_intro")),
         AI_READY
             ? h(
                   "section",
-                  {class: "stcard aiframe", id: "genbox"},
-                  h(
-                      "div",
-                      {class: "sttools"},
-                      btn(tr("study_generate"), "primary", () => generate(false, null), "spark"),
-                      btn(tr("study_regen_all"), "", () => generate(true, null), "swap"),
-                  ),
+                  {class: "sttop", id: "genbox"},
+                  h("div", {class: "sttoprow"}, intro, h("div", {class: "sttools"}, btn(tr("study_regen_all"), "", () => generate(true, null), "swap"), btn(tr("study_generate"), "primary", () => generate(false, null), "spark"))),
                   h("p", {class: "sthint"}, tr("study_generate_hint")),
                   state.status,
               )
-            : null,
+            : intro,
         freshness(),
+        resume(),
         h("div", {class: "sth2"}, h("h2", null, tr("study_categories"))),
-        withNotes.length
-            ? h("ul", {class: "stlist"}, withNotes.map(categoryRow))
-            : h("p", {class: "muted"}, tr("study_empty")),
+        withNotes.length ? h("ul", {class: "stgrid"}, withNotes.map(categoryCard)) : h("p", {class: "muted"}, tr("study_empty")),
+    );
+}
+
+// "Continue": the next unfinished batch, one click away.
+function resume() {
+    const n = state.next;
+    if (!n) return null;
+    const p = state.prog.get(n.cat.id);
+    return h(
+        "section",
+        {class: "sthero"},
+        ring(p.known, p.total, true),
+        h("div", {class: "stinfo"}, h("small", {class: "muted"}, tr("study_resume")), h("h3", null, catName(n.cat) + " · " + tr("study_batch", {n: n.batch.n + 1})), h("p", {class: "muted"}, n.batch.title)),
+        btn(tr("study_continue"), "primary", () => {
+            state.cat = n.cat;
+            state.batches = n.batches;
+            startBatch(n.batch.n);
+        }, "chevron-right"),
     );
 }
 
@@ -135,24 +169,50 @@ function freshness() {
 
 const chip = (/** @type {number} */ outdated) => h("span", {class: "stchip " + (outdated ? "old" : "ok")}, tr(outdated ? "study_outdated" : "study_fresh"));
 
-function categoryRow(/** @type {any} */ c) {
+// The rare actions (regenerate, reset) live in a small menu, so the card has one obvious button.
+function closeMenus(/** @type {Element | null} */ except) {
+    document.querySelectorAll(".stpop").forEach((/** @type {any} */ pop) => {
+        if (pop === except || pop.hidden) return;
+        pop.hidden = true;
+        pop.previousElementSibling.setAttribute("aria-expanded", "false");
+    });
+}
+document.addEventListener("click", () => closeMenus(null));
+document.addEventListener("keydown", (e) => e.key === "Escape" && closeMenus(null));
+
+function moreMenu(/** @type {any[]} */ items) {
+    if (!items.length) return null;
+    const pop = h("div", {class: "stpop", hidden: true}, items.map((/** @type {any} */ [ic, key, go]) => btn(tr(key), "ghost", () => {
+        closeMenus(null);
+        go();
+    }, ic)));
+    const toggle = h("button", {type: "button", class: "btn icon", "aria-label": tr("study_more"), title: tr("study_more"), "aria-haspopup": "true", "aria-expanded": "false", onclick: (/** @type {Event} */ e) => {
+        e.stopPropagation(); // the click that opens it must not reach the one that closes all
+        closeMenus(pop);
+        pop.hidden = !pop.hidden;
+        toggle.setAttribute("aria-expanded", String(!pop.hidden));
+    }}, icon("more", 18));
+    return h("div", {class: "stmenu"}, toggle, pop);
+}
+
+function categoryCard(/** @type {any} */ c) {
     const p = state.prog.get(c.id) || NO_PROGRESS;
-    const meta = [
-        p.total ? tr("study_cards_count", {known: p.known, total: p.total}) : tr("study_no_cards"),
-        p.notes ? tr("study_missing", {count: p.notes}) : "",
-        p.stale ? tr("study_stale", {count: p.stale}) : "",
-    ].filter(Boolean);
+    if (!p.total)
+        return h(
+            "li",
+            {class: "stcat empty"},
+            h("div", {class: "stname"}, catName(c)),
+            h("div", {class: "stmeta muted"}, [tr("study_no_cards"), p.notes ? tr("study_missing", {count: p.notes}) : ""].filter(Boolean).join(" · ")),
+            AI_READY && p.notes ? h("div", {class: "stact"}, btn(tr("study_gen_cat"), "aibtn", () => generate(false, c), "spark")) : null,
+        );
+    const outdated = p.notes + p.stale;
+    const notes = [p.notes ? tr("study_missing", {count: p.notes}) : "", p.stale ? tr("study_stale", {count: p.stale}) : ""].filter(Boolean);
     return h(
         "li",
-        {class: "strow"},
-        h("div", {class: "stinfo"}, h("div", {class: "stname"}, catName(c), p.total ? chip(p.notes || p.stale) : null), h("div", {class: "stmeta muted"}, meta.join(" · ")), bar(p.known, p.total)),
-        h(
-            "div",
-            {class: "stact"},
-            p.total ? btn(tr("study_open"), "primary", () => showBatches(c), "book") : null,
-            AI_READY ? btn(tr("study_regen_cat"), "", () => generate(true, c), "swap") : null,
-            p.known ? btn(tr("study_reset"), "", () => reset(c, null), "filter-x") : null,
-        ),
+        {class: "stcat"},
+        h("div", {class: "sthd"}, ring(p.known, p.total), h("div", {class: "stinfo"}, h("div", {class: "stname"}, catName(c)), h("div", {class: "stmeta muted"}, tr("study_cards_count", {known: p.known, total: p.total}))), moreMenu([AI_READY ? ["swap", "study_regen_cat", () => generate(true, c)] : null, p.known ? ["filter-x", "study_reset", () => reset(c, null)] : null].filter(Boolean))),
+        h("div", {class: "stnotes"}, chip(outdated), notes.length ? h("span", {class: "muted"}, notes.join(" · ")) : null),
+        h("div", {class: "stact"}, btn(tr(p.known === p.total ? "study_batch_again" : "study_open"), p.known === p.total ? "" : "primary", () => showBatches(c), "book")),
     );
 }
 
@@ -215,30 +275,29 @@ async function showBatches(/** @type {any} */ c) {
     }
     if (!state.batches.length) return showHome();
     drawSide();
+    const current = state.batches.find((/** @type {any} */ b) => b.known < b.total); // the one to go on with
+    const total = state.batches.reduce((/** @type {number} */ n, /** @type {any} */ b) => n + b.total, 0);
     view.replaceChildren(
-        h("div", {class: "sth2"}, btn(tr("study_categories"), "", showHome, "chevron-left"), h("h2", null, catName(c))),
-        h("ul", {class: "stlist"}, state.batches.map(batchRow)),
+        h("div", {class: "sth2"}, btn(tr("study_overview"), "ghost", showHome, "chevron-left"), h("h2", {class: "sttitle2"}, catName(c)), h("span", {class: "muted"}, tr("study_batches_meta", {total, n: state.batches.length}))),
+        h("ul", {class: "stbatches"}, state.batches.map((/** @type {any} */ b) => batchTile(b, b === current))),
     );
 }
 
-function batchRow(/** @type {any} */ b) {
+// A batch as a tile: one segment per question (green: known), its state and one button.
+function batchTile(/** @type {any} */ b, /** @type {boolean} */ current) {
     const done = b.known === b.total;
     return h(
         "li",
-        {class: "strow"},
+        {class: "stbatch" + (done ? " done" : current ? " cur" : "")},
         h(
             "div",
-            {class: "stinfo"},
-            h("div", {class: "stname"}, tr("study_batch", {n: b.n + 1}), done ? h("span", {class: "stdone"}, tr("study_batch_done")) : null, h("span", {class: "sttitle"}, b.title)),
-            h("div", {class: "stmeta muted"}, tr("study_cards_count", {known: b.known, total: b.total})),
-            bar(b.known, b.total),
+            {class: "sthd"},
+            h("div", {class: "stinfo"}, h("div", {class: "stname"}, tr("study_batch", {n: b.n + 1}), done ? h("span", {class: "stdone"}, tr("study_batch_done")) : null), h("div", {class: "sttitle"}, b.title)),
+            moreMenu(b.known ? [["filter-x", "study_reset", () => reset(state.cat, b.n)]] : []),
         ),
-        h(
-            "div",
-            {class: "stact"},
-            btn(done ? tr("study_batch_again") : tr("study_batch_start"), "primary", () => startBatch(b.n), "book"),
-            b.known ? btn(tr("study_reset"), "", () => reset(state.cat, b.n), "filter-x") : null,
-        ),
+        h("div", {class: "dots", "aria-hidden": "true"}, Array.from({length: b.total}, (_, k) => h("i", {class: k < b.known ? "g" : ""}))),
+        h("div", {class: "stmeta muted"}, tr("study_cards_count", {known: b.known, total: b.total})),
+        h("div", {class: "stact"}, btn(done ? tr("study_batch_again") : tr("study_batch_start"), current ? "primary" : "", () => startBatch(b.n), done ? "swap" : "book")),
     );
 }
 
@@ -339,13 +398,27 @@ const flag = (/** @type {any} */ res, /** @type {number} */ k) =>
           ? h("span", {class: "qflag"}, icon("x", 16), h("span", {class: "sr"}, tr("study_opt_wrong")))
           : null;
 
+const LETTERS = "ABCDEF";
+
+// The run as one bar: a segment per question (green right, red wrong, blue now); a click jumps there.
+function progressBar() {
+    return h(
+        "div",
+        {class: "qprog"},
+        state.run.map((/** @type {any} */ c, /** @type {number} */ k) => {
+            const r = state.results.get(c.id);
+            return h("button", {type: "button", class: "seg" + (r ? (r.correct ? " g" : " r") : "") + (k === state.i ? " cur" : ""), "aria-label": tr("study_card_of", {n: k + 1, total: state.run.length}), "aria-current": k === state.i ? "step" : "false", onclick: () => nextCard(k - state.i)});
+        }),
+    );
+}
+
 function drawCard() {
     if (state.i >= state.run.length) return drawSummary();
     const card = state.run[state.i],
         res = state.results.get(card.id);
     const t = state.tr && state.tr.state === "done" ? state.tr : null; // what is shown: the translation or the original
     const inputs = card.options.map((/** @type {string} */ _, /** @type {number} */ k) =>
-        h("input", {type: card.multiple ? "checkbox" : "radio", name: "opt", value: String(k), disabled: !!res, checked: res ? res.choice.includes(k) : state.picked.includes(k)}),
+        h("input", {type: card.multiple ? "checkbox" : "radio", name: "opt", class: "qin", value: String(k), disabled: !!res, checked: res ? res.choice.includes(k) : state.picked.includes(k)}),
     );
     const check = btn(tr("study_check"), "primary", () => answer(card, inputs.filter((i) => i.checked).map((i) => Number(i.value))), "check-circle");
     check.disabled = !state.picked.length; // until something is ticked (a redraw keeps the ticks)
@@ -356,22 +429,38 @@ function drawCard() {
                 check.disabled = !state.picked.length;
             }),
     );
+    // The keyboard: A-D (or 1-4) pick an option, Enter checks and then goes on.
+    state.keys = {
+        count: inputs.length,
+        pick: (/** @type {number} */ k) => {
+            if (res) return;
+            inputs[k].checked = card.multiple ? !inputs[k].checked : true;
+            inputs[k].dispatchEvent(new Event("change"));
+            inputs[k].focus();
+        },
+        enter: () => (res ? nextCard(1) : state.picked.length && check.click()),
+    };
     const last = state.i + 1 >= state.run.length;
-    const next = btn(tr(last ? "study_finish" : res ? "study_continue" : "study_skip"), res || last ? "primary" : "", () => nextCard(1), "chevron-right"); // an unanswered one can be skipped
+    const next = btn(tr(last ? "study_finish" : "study_continue"), "primary", () => nextCard(1), "chevron-right");
     const prev = btn(tr("study_prev"), "", () => nextCard(-1), "chevron-left");
     prev.disabled = state.i === 0;
     const options = card.options.map((/** @type {string} */ text, /** @type {number} */ k) =>
-        h("label", {class: "qopt" + (res ? (res.right.includes(k) ? " right" : res.choice.includes(k) ? " wrong" : "") : "")}, inputs[k], h("span", {class: "qtext"}, t ? t.options[k] : text), res ? flag(res, k) : null),
+        h("label", {class: "qopt" + (res ? (res.right.includes(k) ? " right" : res.choice.includes(k) ? " wrong" : "") : "")}, inputs[k], h("kbd", {"aria-hidden": "true"}, LETTERS[k]), h("span", {class: "qtext"}, t ? t.options[k] : text), res ? flag(res, k) : null),
     );
     view.replaceChildren(
-        h("div", {class: "sth2"}, btn(tr("study_to_batches"), "", () => showBatches(state.cat), "chevron-left"), h("h2", null, tr("study_batch", {n: state.n + 1}) + " · " + state.batches[state.n].title + " · " + tr("study_card_of", {n: state.i + 1, total: state.run.length}))),
+        h(
+            "div",
+            {class: "qbar"},
+            btn(tr("study_to_batches"), "ghost", () => showBatches(state.cat), "chevron-left"),
+            h("small", {class: "qtitle"}, tr("study_batch", {n: state.n + 1}) + " · " + state.batches[state.n].title),
+            progressBar(),
+            h("small", {class: "qcount"}, state.i + 1 + " / " + state.run.length),
+        ),
         h(
             "section",
-            {class: "stcard flash"},
-            translateStrip(card),
-            h("div", {class: "flashlabel"}, tr("study_question")),
-            h("p", {class: "flashq", id: "qtext"}, t ? t.q : card.question),
-            h("p", {class: "sthint"}, tr(card.multiple ? "study_pick_many" : "study_pick_one")),
+            {class: "q"},
+            h("div", {class: "qmeta"}, h("span", null, tr("study_question") + " · " + tr(card.multiple ? "study_pick_many" : "study_pick_one")), translateStrip(card)),
+            h("h2", {class: "qq", id: "qtext"}, t ? t.q : card.question),
             state.tr && state.tr.state === "error" ? h("div", {class: "err aierr", role: "alert"}, state.tr.msg, " ", btn(tr("retry"), "", () => translateCard(card))) : null,
             state.tr && state.tr.state === "loading"
                 ? h("div", {class: "aithink", role: "status", style: "min-height:" + state.tr.minH + "px"}, icon("spark", 30), h("span", null, tr("translating")))
@@ -381,14 +470,29 @@ function drawCard() {
                       "div",
                       {class: "qres " + (res.correct ? "ok" : "bad"), role: "status"},
                       h("strong", null, tr(res.correct ? "study_right" : "study_wrong")),
-                      res.explanation ? h("p", null, h("span", {class: "flashlabel"}, tr("study_explanation")), h("br"), (t && t.why) || res.explanation) : null,
+                      res.explanation ? h("p", null, h("span", {class: "qlabel"}, tr("study_explanation")), h("br"), (t && t.why) || res.explanation) : null,
                   )
                 : null,
-            h("div", {class: "stact"}, prev, res ? null : check, next),
+            h("div", {class: "qfoot"}, prev, res ? null : btn(tr(last ? "study_finish" : "study_skip"), "ghost", () => nextCard(1)), h("span", {class: "grow"}), h("small", {class: "qkeys"}, tr(res ? "study_keys_next" : "study_keys")), res ? next : check),
         ),
     );
     if (res) next.focus(); // Enter goes on
 }
+
+document.addEventListener("keydown", (e) => {
+    if (state.page !== "session" || !state.keys || e.ctrlKey || e.metaKey || e.altKey || e.repeat || document.querySelector("dialog[open]") || aiBlocked()) return;
+    if (e.key === "Enter") {
+        if (/** @type {Element} */ (document.activeElement)?.closest("button, a")) return; // it presses that button itself
+        e.preventDefault();
+        return void state.keys.enter();
+    }
+    const k = LETTERS.toLowerCase().indexOf(e.key.toLowerCase());
+    const n = k >= 0 && e.key.length === 1 ? k : /^[1-6]$/.test(e.key) ? Number(e.key) - 1 : -1;
+    if (n >= 0 && n < state.keys.count) {
+        e.preventDefault();
+        state.keys.pick(n);
+    }
+});
 
 // The server grades (it keeps the right answers until now) and remembers the result.
 async function answer(/** @type {any} */ card, /** @type {number[]} */ choice) {
@@ -409,23 +513,48 @@ async function answer(/** @type {any} */ card, /** @type {number[]} */ choice) {
     if (state.tr && state.tr.state === "done") translateCard(card, true); // the explanation too, quietly
 }
 
+// One line of the review: how the question went, and what was right when it did not go well.
+function reviewRow(/** @type {any} */ card) {
+    const r = state.results.get(card.id);
+    const named = (/** @type {number[]} */ at) => at.map((k) => card.options[k]).join(", ");
+    const how = !r ? "s" : r.correct ? "y" : "n";
+    return h(
+        "li",
+        {class: "rvrow " + how},
+        h("span", {class: "rvic", "aria-hidden": r ? null : "true"}, r ? [icon(r.correct ? "check-circle" : "x", 16), h("span", {class: "sr"}, tr(r.correct ? "study_opt_right" : "study_opt_wrong"))] : "–"),
+        h("span", {class: "rvq"}, card.question),
+        h("em", {class: "rva"}, !r ? tr("study_skipped") : r.correct ? named(r.right) : tr("study_yours") + ": " + named(r.choice) + " · " + tr("study_correct_was") + ": " + named(r.right)),
+    );
+}
+
 function drawSummary() {
+    state.keys = null;
     const missed = state.all.filter((c) => !c.known);
     const known = state.all.length - missed.length;
+    const more = state.n + 1 < state.batches.length;
     view.replaceChildren(
         h(
             "section",
-            {class: "stcard"},
-            h("h2", null, tr("study_summary_h")),
-            h("p", null, tr("study_summary", {known, total: state.all.length})),
-            bar(known, state.all.length),
+            {class: "q"},
             h(
                 "div",
-                {class: "stact", style: "margin-top:16px"},
-                missed.length ? btn(tr("study_repeat"), "primary", () => run(missed)) : null,
-                state.n + 1 < state.batches.length ? btn(tr("study_next"), missed.length ? "" : "primary", () => startBatch(state.n + 1), "chevron-right") : null,
-                btn(tr("study_to_batches"), "", () => showBatches(state.cat)),
+                {class: "sum"},
+                ring(known, state.all.length, true),
+                h(
+                    "div",
+                    {class: "sumtext"},
+                    h("h2", null, tr("study_summary_h")),
+                    h("p", {class: "muted"}, tr("study_summary", {known, total: state.all.length})),
+                    h(
+                        "div",
+                        {class: "stact"},
+                        missed.length ? btn(tr("study_repeat"), "primary", () => run(missed), "swap") : null,
+                        more ? btn(tr("study_next"), missed.length ? "" : "primary", () => startBatch(state.n + 1), "chevron-right") : null,
+                        btn(tr("study_to_batches"), "ghost", () => showBatches(state.cat), "chevron-left"),
+                    ),
+                ),
             ),
+            h("ul", {class: "rv"}, state.run.map(reviewRow)),
         ),
     );
 }
