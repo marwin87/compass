@@ -162,7 +162,7 @@ can be deleted).
   as not known, and "Repeat" runs the missed ones again. The per-category and per-batch progress can be reset. The page says which
   categories are up to date, which have notes without questions and which have notes changed since the questions were written.
   Every question has its own **Translate** button (question and options; the explanation after the answer). Questions are
-  generated once and kept, so they stay the same between sessions, and they are part of the backup (see [Export](#export)). Settings → Appearance can switch the mode off (on by default,
+  generated once and kept (the **Stop** button ends a run after the note being written; what was written stays), so they stay the same between sessions, and they are part of the backup (see [Export](#export)). Settings → Appearance can switch the mode off (on by default,
   only offered with AI on): the button disappears and `/study` redirects to the notes. The model can get a fact wrong, so the
   questions are as good as the notes and the model you use.
 - **Import a file as notes:** Settings → Load Data takes a Word (`.docx`), **PDF**, `.txt` or `.md` file, or an **image** (`.png`, `.jpg`, `.webp`: a photo, screenshot or scan), splits it into

@@ -497,3 +497,38 @@ def test_a_category_without_questions_has_its_own_generate_button(
     own.click()
     expect(app.get_by_role("button", name=T["study_gen_cat"])).to_have_count(0)
     expect(app.get_by_role("button", name=T["study_open"])).to_have_count(2)
+
+
+def test_generating_can_be_stopped_and_picked_up_again(
+    app: Page, api: httpx.Client, model: Fake
+) -> None:
+    model.delay = 1.0  # long enough to press Stop while the model works
+    for i in range(3):
+        add_note(api, unique(f"nauka{i}"), f"treść {i}")
+    app.goto("/study")
+    expect(app.get_by_text("null", exact=True)).to_have_count(
+        0
+    )  # no "Continue" yet: nothing is drawn for it
+    app.get_by_role("button", name=T["study_generate"], exact=True).click()
+    stop = app.get_by_role("button", name=T["study_stop"])
+    expect(stop).to_be_enabled()  # the one button that stays alive
+    expect(
+        app.get_by_role("button", name=T["study_generate"], exact=True)
+    ).to_be_disabled()
+    stop.click()
+
+    expect(
+        app.get_by_text(T["study_stopped"])
+    ).to_be_visible()  # the page is free at once
+    expect(stop).to_have_count(0)
+    expect(
+        app.get_by_role("button", name=T["study_generate"], exact=True)
+    ).to_be_enabled()
+    total = api.get("/api/study").json()[0]["total"]
+    assert total < 3 * QUESTIONS  # not every note was written
+
+    model.delay = 0
+    app.get_by_role("button", name=T["study_generate"], exact=True).click()
+    expect(
+        app.get_by_text(known(0, 3 * QUESTIONS))
+    ).to_be_visible()  # the rest came later

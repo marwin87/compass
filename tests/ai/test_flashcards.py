@@ -2,6 +2,7 @@
 import json
 from typing import Any
 
+import pytest
 from fastapi.testclient import TestClient
 
 from compass import ai
@@ -35,11 +36,19 @@ def test_generates_once_and_regenerates_on_request(
     fake.reply = json.dumps(CARDS)
     add(authed, "Docker runs containers.")
     r = generate(authed)
-    assert r.status_code == 200 and r.json() == {"added": 1, "failed": 0}
+    assert r.status_code == 200 and r.json() == {
+        "added": 1,
+        "failed": 0,
+        "stopped": False,
+    }
     (req,) = fake.requests
     system, user = (m["content"] for m in req["body"]["messages"])
     assert "multiple-choice" in system and user == "# T\n\nDocker runs containers."
-    assert generate(authed).json() == {"added": 0, "failed": 0}  # nothing new: no call
+    assert generate(authed).json() == {
+        "added": 0,
+        "failed": 0,
+        "stopped": False,
+    }  # nothing new: no call
     assert len(fake.requests) == 1
     card = authed.get("/api/study/1/batches/0").json()[0]
     assert card["question"] == QUESTION["question"] and card["known"] is False
@@ -91,10 +100,10 @@ def test_a_fenced_reply_is_accepted_and_junk_is_a_failed_note(
     setup_ai(authed, fake)
     add(authed, "one")
     fake.reply = "```json\n" + json.dumps(CARDS) + "\n```"
-    assert generate(authed).json() == {"added": 1, "failed": 0}
+    assert generate(authed).json() == {"added": 1, "failed": 0, "stopped": False}
     add(authed, "two")
     fake.reply = "Sorry, I cannot."
-    assert generate(authed).json() == {"added": 0, "failed": 1}
+    assert generate(authed).json() == {"added": 0, "failed": 1, "stopped": False}
     assert authed.get("/api/study/1/batches").json()[0]["total"] == 1  # the first stays
 
 
@@ -297,3 +306,85 @@ def test_translating_a_question_needs_ai_a_card_and_a_language(
     r = translate(authed, card)
     assert r.status_code == 409 and r.json()["detail"] == {"code": "not_enabled"}
     assert fake.requests == []
+
+
+def stop(c: TestClient, run: str) -> Any:
+    return c.post("/api/study/stop", params={"run": run})
+
+
+def run_of(c: TestClient, run: str) -> Any:
+    return c.post("/api/study/generate", params={"category": 1, "run": run})
+
+
+def test_a_stopped_run_writes_nothing_and_asks_the_model_nothing(
+    authed: TestClient, fake: Fake
+) -> None:
+    setup_ai(authed, fake)
+    fake.reply = json.dumps(CARDS)
+    add(authed, "a")
+    add(authed, "b")
+    assert stop(authed, "run-1").status_code == 204
+    assert stop(authed, "run-1").status_code == 204  # idempotent
+    fake.requests.clear()
+    r = run_of(authed, "run-1")
+    assert r.json() == {"added": 0, "failed": 0, "stopped": True}
+    assert fake.requests == []  # not one model call
+    assert authed.get("/api/study").json()[0]["total"] == 0
+
+
+def test_a_stop_does_not_reach_another_run_or_a_plain_request(
+    authed: TestClient, fake: Fake
+) -> None:
+    setup_ai(authed, fake)
+    fake.reply = json.dumps(CARDS)
+    add(authed, "a")
+    stop(authed, "old-run")
+    r = run_of(authed, "new-run")
+    assert r.json() == {"added": 1, "failed": 0, "stopped": False}
+    stop(authed, "other")
+    assert (
+        generate(authed, regenerate=True).json()["stopped"] is False
+    )  # no run id: never stopped
+
+
+def test_a_run_stopped_half_way_keeps_what_was_written_and_leaves_the_rest(
+    authed: TestClient, fake: Fake, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from compass.routes import study as routes
+
+    setup_ai(authed, fake)
+    for title in ("a", "b", "c"):
+        add(authed, title)
+    asked: list[str] = []
+
+    def flashcards(title: str, body: str, s: dict[str, object]) -> list[ai.Card]:
+        asked.append(title)
+        if len(asked) == 1:
+            routes.stop(
+                "half"
+            )  # the user presses Stop while the first note is being written
+        return [("Q?", ["yes", "no"], [0], "")]
+
+    real = ai.flashcards
+    monkeypatch.setattr(ai, "flashcards", flashcards)
+    r = run_of(authed, "half")
+    assert r.json() == {"added": 1, "failed": 0, "stopped": True}
+    assert len(asked) == 1  # the note in flight was finished, the others were not asked
+    progress = authed.get("/api/study").json()[0]
+    assert (
+        progress["total"] == 1 and progress["notes"] == 2
+    )  # two notes still without questions
+    monkeypatch.setattr(
+        ai, "flashcards", real
+    )  # (undo() would also drop the fixtures' patches)
+    fake.reply = json.dumps(CARDS)
+    again = generate(authed)  # a later run goes on with the rest
+    assert (
+        again.json()["added"] == 2 and authed.get("/api/study").json()[0]["total"] == 3
+    )
+
+
+def test_stop_needs_a_run_of_a_sane_length(authed: TestClient) -> None:
+    assert authed.post("/api/study/stop").status_code == 422
+    assert stop(authed, "").status_code == 422
+    assert stop(authed, "x" * 65).status_code == 422

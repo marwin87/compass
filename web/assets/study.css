@@ -835,3 +835,7 @@ main {
     background: var(--ok);
 }
 
+.sttop > .btn {
+    margin-top: 12px;
+}
+

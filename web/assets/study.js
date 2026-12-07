@@ -123,6 +123,7 @@ function drawHome() {
     const withNotes = state.cats.filter((c) => c.count > 0);
     const intro = h("p", {class: "stintro"}, tr("study_intro"));
     view.replaceChildren(
+        ...[
         AI_READY
             ? h(
                   "section",
@@ -136,6 +137,7 @@ function drawHome() {
         resume(),
         h("div", {class: "sth2"}, h("h2", null, tr("study_categories"))),
         withNotes.length ? h("ul", {class: "stgrid"}, withNotes.map(categoryCard)) : h("p", {class: "muted"}, tr("study_empty")),
+        ].filter(Boolean), // a null would be drawn as the text "null"
     );
 }
 
@@ -226,12 +228,25 @@ async function generate(/** @type {boolean} */ regenerate, /** @type {any} */ on
     view.querySelectorAll("button").forEach((/** @type {HTMLButtonElement} */ b) => (b.disabled = true)); // no second run, no leaving half way
     let added = 0,
         failedNotes = 0,
-        error = "";
+        error = "",
+        stopped = false;
+    // The run has an id of its own, sent with every request, so "stop" reaches this run and no later one.
+    const run = Date.now().toString(36) + Math.random().toString(36).slice(2);
+    const ctrl = new AbortController();
+    const stop = btn(tr("study_stop"), "", () => {
+        stopped = true;
+        stop.disabled = true;
+        state.status.textContent = tr("study_stopping");
+        ctrl.abort(); // the page is free at once; the server ends the run after the note it is writing
+        api("/api/study/stop?run=" + run, {method: "POST"}).catch(() => {});
+    }, "x");
+    $("#genbox").append(stop);
     aiBusy(() => $("#genbox"));
     try {
         for (const [k, c] of targets.entries()) {
+            if (stopped) break;
             state.status.textContent = tr("study_generating", {done: k + 1, total: targets.length});
-            const r = await api("/api/study/generate?category=" + c.id + "&regenerate=" + (regenerate ? 1 : 0), {method: "POST"});
+            const r = await api("/api/study/generate?category=" + c.id + "&regenerate=" + (regenerate ? 1 : 0) + "&run=" + run, {method: "POST", signal: ctrl.signal});
             if (!r.ok) {
                 error = (await r.json().catch(() => null))?.detail?.code || "failed";
                 break;
@@ -239,14 +254,16 @@ async function generate(/** @type {boolean} */ regenerate, /** @type {any} */ on
             const g = await r.json();
             added += g.added;
             failedNotes += g.failed;
+            if (g.stopped) stopped = true;
         }
     } catch {
-        error = "failed";
+        error = stopped ? "" : "failed"; // an aborted request is the stop, not a failure
     } finally {
         aiBusy(null);
         state.busy = false;
     }
-    if (error) toast(tr(STUDY_ERRORS[error] || "study_err_failed"), "bad", 4000);
+    if (stopped) toast(tr("study_stopped"), "ok", 4000);
+    else if (error) toast(tr(STUDY_ERRORS[error] || "study_err_failed"), "bad", 4000);
     else if (failedNotes) toast(tr("study_done_failed", {added, failed: failedNotes}), "bad", 4000);
     else toast(tr("study_done", {added}), "ok");
     showHome();

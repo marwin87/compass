@@ -1,3 +1,5 @@
+import threading
+from collections import deque
 from typing import Literal
 
 from fastapi import APIRouter, HTTPException
@@ -12,6 +14,7 @@ router = APIRouter(prefix="/api/study")
 class Generated(BaseModel):
     added: int  # cards written
     failed: int  # notes the model could not write cards for (they keep what they had)
+    stopped: bool = False  # the user stopped the run: the notes after the current one were left alone
 
 
 class Translated(BaseModel):
@@ -22,6 +25,17 @@ class Translated(BaseModel):
 
 class Choice(BaseModel):
     choice: list[int]  # indexes of the options the user ticked
+
+
+# Runs the user stopped (the page names a run with an id of its own and sends it with every request of
+# it), so a late or old "stop" cannot stop the next run. The last few are enough.
+_stopped: deque[str] = deque(maxlen=20)
+_lock = threading.Lock()
+
+
+def _is_stopped(run: str) -> bool:
+    with _lock:
+        return bool(run) and run in _stopped
 
 
 def _category(category_id: int) -> None:
@@ -36,12 +50,14 @@ def overview() -> list[study.Progress]:
 
 
 @router.post("/generate")
-def generate(category: int, regenerate: bool = False) -> Generated:
+def generate(category: int, regenerate: bool = False, run: str = "") -> Generated:
     """Write questions for the notes of one category: only those with none yet, or (`regenerate`) every
     note again, which drops the progress of the notes the model answered for. A note the model fails
     on is counted and skipped, so one bad answer does not stop the rest (and it keeps its old cards).
     A plain `def` (threadpool), one category a call: the page loops over categories and shows the
     progress. ponytail: notes one after another; parallel calls if a category is too slow.
+    A stopped `run` (see `stop`) ends the loop before the next note; a model call in flight cannot be
+    cut, so the note it is for is still written. What was written stays.
     """
     _category(category)
     s = settings.current()
@@ -51,6 +67,8 @@ def generate(category: int, regenerate: bool = False) -> Generated:
         raise api.ai_error(problem) from None
     added = failed = 0
     for note_id, title, body in study.sources(category, every=regenerate):
+        if _is_stopped(run):
+            return Generated(added=added, failed=failed, stopped=True)
         try:
             pairs = ai.flashcards(title, body, s)
         except ai.AIError:
@@ -61,6 +79,16 @@ def generate(category: int, regenerate: bool = False) -> Generated:
         ):
             added += len(pairs)
     return Generated(added=added, failed=failed)
+
+
+@router.post("/stop", status_code=204)
+def stop(run: str) -> None:
+    """Stop a generating run after the note being written (idempotent; an unknown run is just remembered)."""
+    if not 1 <= len(run) <= 64:
+        raise HTTPException(status_code=422, detail={"code": "invalid_run"})
+    with _lock:
+        if run not in _stopped:
+            _stopped.append(run)
 
 
 @router.get("/{category}/batches")

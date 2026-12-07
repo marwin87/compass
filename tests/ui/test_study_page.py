@@ -116,3 +116,9 @@ def test_a_question_can_be_translated_from_the_card() -> None:
     page = render_study("en")
     assert "/translate?to=" in page and "translateStrip(" in page
     assert 'icon("languages"' in page and "translateLabel(" in page
+
+
+def test_generating_can_be_stopped_from_the_page() -> None:
+    page = render_study("en")
+    assert 'tr("study_stop")' in page and "/api/study/stop?run=" in page
+    assert "AbortController" in page and "signal: ctrl.signal" in page
