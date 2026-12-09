@@ -17,6 +17,9 @@ const catName = (/** @type {any} */ c) => (c.default ? tr("category_default") : 
 const pct = (/** @type {number} */ known, /** @type {number} */ total) => (total ? Math.round((known / total) * 100) : 0);
 const bar = (/** @type {number} */ known, /** @type {number} */ total) =>
     h("div", {class: "bar", role: "progressbar", "aria-valuemin": 0, "aria-valuemax": total, "aria-valuenow": known}, h("span", {style: "width:" + pct(known, total) + "%"}));
+// The path above a batch page or a question: each part leads one level up, the last one is where you are (`last` is its element).
+const crumbs = (/** @type {[string, () => void][]} */ ups, /** @type {any} */ last, big = false) =>
+    h("nav", {class: "crumbs" + (big ? " big" : ""), "aria-label": tr("study_path")}, ups.flatMap(([label, go]) => [h("button", {type: "button", class: "crumb", onclick: go}, label), h("span", {class: "crumbsep", "aria-hidden": "true"}, icon("chevron-right", 13))]), last);
 const btn = (/** @type {string} */ label, /** @type {string} */ cls, /** @type {() => void} */ onclick, /** @type {string} */ ic = "") =>
     h("button", {type: "button", class: "btn " + cls, onclick}, ic ? icon(ic, 16) : null, label);
 
@@ -212,10 +215,10 @@ function categoryCard(/** @type {any} */ c) {
     const notes = [p.notes ? tr("study_missing", {count: p.notes}) : "", p.stale ? tr("study_stale", {count: p.stale}) : ""].filter(Boolean);
     return h(
         "li",
-        {class: "stcat"},
+        {class: "stcat" + (p.known === p.total ? " done" : p.known ? " cur" : "")},
         h("div", {class: "sthd"}, ring(p.known, p.total), h("div", {class: "stinfo"}, h("div", {class: "stname"}, catName(c)), h("div", {class: "stmeta muted"}, tr("study_cards_count", {known: p.known, total: p.total}))), moreMenu([AI_READY ? ["swap", "study_regen_cat", () => generate(true, c)] : null, p.known ? ["filter-x", "study_reset", () => reset(c, null)] : null].filter(Boolean))),
         h("div", {class: "stnotes"}, chip(outdated), notes.length ? h("span", {class: "muted"}, notes.join(" · ")) : null),
-        h("div", {class: "stact"}, btn(tr(p.known === p.total ? "study_batch_again" : "study_open"), p.known === p.total ? "" : "primary", () => showBatches(c), "book")),
+        h("div", {class: "stact"}, btn(tr(p.known === p.total ? "study_batch_again" : "study_open"), p.known === p.total ? "" : "primary", () => showBatches(c), p.known === p.total ? "repeat" : "book")),
     );
 }
 
@@ -297,7 +300,7 @@ async function showBatches(/** @type {any} */ c) {
     const current = state.batches.find((/** @type {any} */ b) => b.known < b.total); // the one to go on with
     const total = state.batches.reduce((/** @type {number} */ n, /** @type {any} */ b) => n + b.total, 0);
     view.replaceChildren(
-        h("div", {class: "sth2"}, btn(tr("study_overview"), "ghost", showHome, "chevron-left"), h("h2", {class: "sttitle2"}, catName(c)), h("span", {class: "muted"}, tr("study_batches_meta", {total, n: state.batches.length}))),
+        h("div", {class: "sth2"}, crumbs([[tr("study_overview"), showHome]], h("h2", {class: "sttitle2", "aria-current": "page"}, catName(c)), true), h("span", {class: "muted"}, tr("study_batches_meta", {total, n: state.batches.length}))),
         h("ul", {class: "stbatches"}, state.batches.map((/** @type {any} */ b) => batchTile(b, b === current))),
     );
 }
@@ -312,24 +315,26 @@ function batchTile(/** @type {any} */ b, /** @type {boolean} */ current) {
             "div",
             {class: "sthd"},
             h("div", {class: "stinfo"}, h("div", {class: "stname"}, tr("study_batch", {n: b.n + 1}), done ? h("span", {class: "stdone"}, tr("study_batch_done")) : null), h("div", {class: "sttitle"}, b.title)),
-            moreMenu(b.known ? [["filter-x", "study_reset", () => reset(state.cat, b.n)]] : []),
+            moreMenu(b.known ? [b.known < b.total ? ["swap", "study_batch_all", () => startBatch(b.n, true)] : null, ["filter-x", "study_reset", () => reset(state.cat, b.n)]].filter(Boolean) : []),
         ),
         h("div", {class: "dots", "aria-hidden": "true"}, Array.from({length: b.total}, (_, k) => h("i", {class: k < b.known ? "g" : ""}))),
         h("div", {class: "stmeta muted"}, tr("study_cards_count", {known: b.known, total: b.total})),
-        h("div", {class: "stact"}, btn(done ? tr("study_batch_again") : tr("study_batch_start"), current ? "primary" : "", () => startBatch(b.n), done ? "swap" : "book")),
+        h("div", {class: "stact"}, btn(tr(done ? "study_batch_again" : b.known ? "study_batch_continue" : "study_batch_start"), current ? "primary" : "", () => startBatch(b.n, done), done ? "repeat" : b.known ? "chevrons-right" : "book")),
     );
 }
 
 // --- cards
 
-async function startBatch(/** @type {number} */ n) {
+// A batch with some answers already right goes on with the rest; `all` (or nothing answered yet, or everything known) runs the whole batch.
+async function startBatch(/** @type {number} */ n, all = false) {
     try {
         state.all = await getJson("/api/study/" + state.cat.id + "/batches/" + n);
     } catch {
-        return failed(() => startBatch(n));
+        return failed(() => startBatch(n, all));
     }
     state.n = n;
-    run(state.all);
+    const rest = state.all.filter((/** @type {any} */ c) => !c.known);
+    run(all || !rest.length ? state.all : rest);
 }
 
 function run(/** @type {any[]} */ cards) {
@@ -616,8 +621,8 @@ function drawCard() {
         h(
             "div",
             {class: "qbar"},
-            btn(tr("study_to_batches"), "ghost", () => showBatches(state.cat), "chevron-left"),
-            h("small", {class: "qtitle"}, tr("study_batch", {n: state.n + 1}) + " · " + state.batches[state.n].title),
+            crumbs([[catName(state.cat), () => showBatches(state.cat)]], h("b", {class: "crumbnow", "aria-current": "page"}, tr("study_batch", {n: state.n + 1}))),
+            h("small", {class: "qtitle"}, state.batches[state.n].title),
             progressBar(),
             h("small", {class: "qcount"}, state.i + 1 + " / " + state.run.length),
         ),

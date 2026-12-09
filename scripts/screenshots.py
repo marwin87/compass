@@ -513,8 +513,11 @@ def steps(page: Page, url: str) -> None:
     page.locator("#studynav").get_by_role(
         "button", name=re.compile("Bazy danych")
     ).click()
-    page.get_by_role("button", name="Start").first.click()
+    # the batch is partly answered, so Start became Continue: the shot wants every question
+    page.get_by_role("button", name="More actions").first.click()
+    page.get_by_role("button", name="From the start (all questions)").click()
     skip = page.get_by_role("button", name="Skip")
+    expect(page.get_by_text("1 / 10")).to_be_visible()  # the batch is loaded
     for _ in range(10):  # to the question the shot is about
         if page.get_by_text(STUDY_SHOWN).count():
             break

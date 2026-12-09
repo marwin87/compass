@@ -179,9 +179,46 @@ main {
     flex-wrap: wrap;
 }
 
-.sth2 .btn {
-    flex: none;
+.crumbs {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px;
+    min-width: 0;
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.crumb {
+    padding: 3px 7px;
+    border: 0;
+    border-radius: 7px;
+    background: none;
+    color: var(--muted);
+    font: inherit;
+    cursor: pointer;
     white-space: nowrap;
+}
+
+.crumb:hover {
+    background: var(--raise);
+    color: var(--ink);
+}
+
+.crumbsep {
+    display: inline-flex;
+    color: var(--faint);
+}
+
+.crumbnow {
+    padding: 3px 7px;
+    color: var(--ink);
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.crumbs.big .sttitle2 {
+    padding: 0 4px;
 }
 
 .sth2 h2 {
@@ -787,13 +824,31 @@ main {
     border-radius: 16px;
 }
 
-.stbatch.cur {
-    border-color: var(--line-strong);
-    box-shadow: var(--glow);
+.stbatch:not(.cur):not(.done),
+.stcat:not(.cur):not(.done):not(.empty) {
+    background: linear-gradient(135deg, color-mix(in srgb, var(--ink) 7%, var(--panel)), var(--panel) 70%);
 }
 
-.stbatch.done {
+.stbatch.cur,
+.stcat.cur {
+    border-color: var(--line-strong);
+    background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 20%, var(--panel)), color-mix(in srgb, var(--accent) 6%, var(--panel)));
+    box-shadow: var(--glow), 0 0 0 3px color-mix(in srgb, var(--accent) 14%, transparent);
+}
+
+.stbatch.done,
+.stcat.done {
     border-color: color-mix(in srgb, var(--ok) 40%, transparent);
+    background: color-mix(in srgb, var(--ok) 6%, var(--panel));
+    opacity: 0.78;
+    transition: opacity 0.15s;
+}
+
+.stbatch.done:hover,
+.stbatch.done:focus-within,
+.stcat.done:hover,
+.stcat.done:focus-within {
+    opacity: 1;
 }
 
 .stbatch .stmeta {

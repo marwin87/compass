@@ -644,3 +644,51 @@ def test_the_generate_buttons_use_the_ai_style(app: Page, model: Fake) -> None:
     expect(box.locator(".aibtn.fill")).to_have_count(1)  # only Generate is emphasised
     expect(box.locator(".aibtn.fill")).to_have_text(T["study_generate"])
     expect(box.locator(".aitag")).to_have_count(1)  # one tag for the whole row
+
+
+def test_a_batch_with_progress_goes_on_with_the_unanswered_questions(
+    app: Page, api: httpx.Client, model: Fake
+) -> None:
+    add_note(api, unique("nauka"))
+    app.goto("/study")
+    app.get_by_role("button", name=T["study_generate"]).click()
+    app.get_by_role("button", name=T["study_open"]).click()
+    app.get_by_role("button", name=T["study_batch_start"]).click()
+    for _ in range(3):  # three right answers, then leave the batch
+        expect(app.get_by_text(f"/ {QUESTIONS}")).to_be_visible()
+        number = app.get_by_text(re.compile(r"^Pytanie \d+\?$")).inner_text()[8:-1]
+        app.get_by_label(f"Dobra {number}").check()  # the order is random
+        app.get_by_role("button", name=T["study_check"]).click()
+        app.get_by_role("button", name=T["study_continue"]).click()
+    up = app.locator(".qbar").get_by_role("button", name=T["category_default"])
+    up.click()  # the path above the question leads back to the batches
+    expect(app.get_by_text(known(3))).to_be_visible()
+
+    # the same button now says Continue and asks only the 5 that are left
+    app.get_by_role("button", name=T["study_batch_continue"]).click()
+    expect(app.get_by_text(f"1 / {QUESTIONS - 3}")).to_be_visible()
+
+    # the menu still offers the whole batch
+    app.locator(".qbar").get_by_role("button", name=T["category_default"]).click()
+    app.get_by_role("button", name=T["study_more"]).click()
+    app.get_by_role("button", name=T["study_batch_all"]).click()
+    expect(app.get_by_text(f"1 / {QUESTIONS}")).to_be_visible()
+
+
+def test_the_path_leads_up_one_level_at_a_time(
+    app: Page, api: httpx.Client, model: Fake
+) -> None:
+    add_note(api, unique("nauka"))
+    app.goto("/study")
+    app.get_by_role("button", name=T["study_generate"]).click()
+    app.get_by_role("button", name=T["study_open"]).click()
+    path = app.get_by_role("navigation", name=T["study_path"])
+    expect(path.get_by_role("heading", name=T["category_default"])).to_be_visible()
+
+    app.get_by_role("button", name=T["study_batch_start"]).click()
+    path = app.get_by_role("navigation", name=T["study_path"])
+    expect(path.get_by_text(T["study_batch"].format(n=1))).to_be_visible()
+    path.get_by_role("button", name=T["category_default"]).click()  # to the batches
+    path = app.get_by_role("navigation", name=T["study_path"])
+    path.get_by_role("button", name=T["study_overview"]).click()  # to the overview
+    expect(app.get_by_role("button", name=T["study_open"])).to_be_visible()
