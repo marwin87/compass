@@ -191,6 +191,21 @@
     box-shadow: 0 0 0 3px var(--ai-soft);
 }
 
+.aibtn.fill,
+.aibtn.fill:hover {
+    background: linear-gradient(135deg, var(--ai1), var(--ai2));
+    color: #fff;
+    box-shadow: 0 6px 18px var(--ai-soft);
+}
+
+.aibtn.fill:hover {
+    filter: brightness(1.1);
+}
+
+.aibtn.fill svg {
+    color: #fff;
+}
+
 .sumwrap {
     padding: 14px 22px 0;
 }

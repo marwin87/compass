@@ -129,7 +129,7 @@ function drawHome() {
             ? h(
                   "section",
                   {class: "sttop", id: "genbox"},
-                  h("div", {class: "sttoprow"}, intro, h("div", {class: "sttools"}, btn(tr("study_regen_all"), "", () => generate(true, null), "swap"), btn(tr("study_generate"), "primary", () => generate(false, null), "spark"))),
+                  h("div", {class: "sttoprow"}, intro, h("div", {class: "sttools"}, btn(tr("study_regen_all"), "aibtn", () => generate(true, null), "swap"), btn(tr("study_generate"), "aibtn fill", () => generate(false, null), "spark"), aiTag())),
                   h("p", {class: "sthint"}, tr("study_generate_hint")),
                   state.status,
               )

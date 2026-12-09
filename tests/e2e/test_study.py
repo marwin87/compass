@@ -635,3 +635,12 @@ def test_a_hint_before_checking_keeps_the_talk_and_adds_the_note_afterwards(
     expect(drawer.get_by_text(T["study_ask_hint_note"])).to_have_count(0)
     drawer.get_by_role("tab", name=T["study_drawer_note"]).click()
     expect(drawer.get_by_text(title)).to_be_visible()
+
+
+def test_the_generate_buttons_use_the_ai_style(app: Page, model: Fake) -> None:
+    app.goto("/study")
+    box = app.locator("#genbox")
+    expect(box.locator(".aibtn")).to_have_count(2)
+    expect(box.locator(".aibtn.fill")).to_have_count(1)  # only Generate is emphasised
+    expect(box.locator(".aibtn.fill")).to_have_text(T["study_generate"])
+    expect(box.locator(".aitag")).to_have_count(1)  # one tag for the whole row
