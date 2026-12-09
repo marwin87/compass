@@ -1,7 +1,7 @@
 """Multiple-choice study questions written by the model from the notes (table `study_cards`).
 
 A card belongs to a note and goes away with it. Batches are not stored: the cards of a category are
-sorted (oldest note first) and cut into runs of BATCH, so a reset or a regeneration needs no
+sorted (oldest note first) and cut into runs of the `study_batch` setting (at most BATCH), so a reset or a regeneration needs no
 migration; a batch is titled after the notes its cards come from. A card remembers a digest of the
 note it was written from, so it can say it is *stale* once the note has been edited (it stays, until
 someone regenerates). The right answers never leave the server before the user has answered: the
@@ -17,7 +17,7 @@ from pydantic import BaseModel
 from compass.db import now, session
 from compass.notes.summaries import digest
 
-BATCH = 10
+BATCH = 10  # the ceiling of the `study_batch` setting; its default
 # What a backup file may carry per note (the model writes at most 8; the others are the same limits as
 # `ai.MAX_*`, a test keeps them equal)
 MAX_PER_NOTE = 20
@@ -228,21 +228,21 @@ def _title(titles: list[str]) -> str:
     return named + (f" +{len(seen) - TITLE_NOTES}" if len(seen) > TITLE_NOTES else "")
 
 
-def batches(category_id: int) -> list[Batch]:
+def batches(category_id: int, size: int = BATCH) -> list[Batch]:
     rows = _ordered(category_id)
     return [
         Batch(
-            n=i // BATCH,
-            total=len(run := rows[i : i + BATCH]),
+            n=i // size,
+            total=len(run := rows[i : i + size]),
             known=sum(c.known for c, _ in run),
             title=_title([t for _, t in run]),
         )
-        for i in range(0, len(rows), BATCH)
+        for i in range(0, len(rows), size)
     ]
 
 
-def cards(category_id: int, n: int) -> list[Card]:
-    return [c for c, _ in _ordered(category_id)[n * BATCH : (n + 1) * BATCH]]
+def cards(category_id: int, n: int, size: int = BATCH) -> list[Card]:
+    return [c for c, _ in _ordered(category_id)[n * size : (n + 1) * size]]
 
 
 def answer(card_id: int, choice: list[int]) -> Result | None:

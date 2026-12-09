@@ -13,6 +13,7 @@ SECTIONS = (
     "categories",
     "tags",
     "load",
+    "study",
     "shortcuts",
     "ai",
     "trash",

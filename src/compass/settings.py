@@ -59,6 +59,9 @@ SPEC: dict[str, Setting] = {
     "study_mode": Setting(
         True, _bool
     ),  # the study mode: its sidebar link and page (Appearance; only with AI on)
+    "study_batch": Setting(
+        10, _int_between(1, 10)
+    ),  # most questions in one study batch (Appearance; 10 is the ceiling, a batch may hold fewer)
     "trash_days": Setting(
         0, _int_between(0, 365)
     ),  # days a note stays in the Trash before it is deleted for good; 0 = never (the default)

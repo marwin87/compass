@@ -21,6 +21,7 @@ _SECTIONS = (
     ("categories", "categories_h", "layers"),
     ("tags", "settings_nav_tags", "tag"),
     ("load", "load_h", "upload"),
+    ("study", "study_title", "book"),
     ("shortcuts", "settings_nav_shortcuts", "zap"),
     ("ai", "ai_h", "spark"),
     ("trash", "trash_h", "trash"),
@@ -29,8 +30,10 @@ _SECTIONS = (
     ("about", "settings_nav_about", "info"),
 )
 
+AI_SECTIONS = ("load", "study")  # shown only while AI is on
+
 _NAV = "".join(
-    f'      <a href="#{sid}" data-sec="{sid}"{" data-ai hidden" if sid == "load" else ""}><span class="ic" data-icon="{ic}" data-size="16"></span>[[{key}]]{AI_TAG if sid == "load" else ""}</a>\n'
+    f'      <a href="#{sid}" data-sec="{sid}"{" data-ai hidden" if sid in AI_SECTIONS else ""}><span class="ic" data-icon="{ic}" data-size="16"></span>[[{key}]]{AI_TAG if sid in AI_SECTIONS else ""}</a>\n'
     for sid, key, ic in _SECTIONS
 )
 

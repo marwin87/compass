@@ -136,6 +136,12 @@ const studyMode = segmented(
     (v) => change("study_mode", v, (x) => studyMode.set(x)),
 );
 $("#ctl-study").append(studyMode.el);
+const studyBatch = segmented(
+    [3, 5, 7, 10].map((n) => [n, String(n)]),
+    SETTINGS.study_batch,
+    (v) => change("study_batch", v, (x) => studyBatch.set(x)),
+);
+$("#ctl-study-batch").append(studyBatch.el);
 const trashDays = segmented(
     [
         [7, tr("trash_n_days", {n: 7})],

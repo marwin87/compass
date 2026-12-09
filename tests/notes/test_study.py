@@ -1,6 +1,7 @@
 import sqlite3
 
 import pytest
+from fastapi.testclient import TestClient
 
 from compass import notes
 from compass.db import connect, db_path
@@ -31,6 +32,14 @@ def test_cards_are_cut_into_batches_of_ten_with_a_short_last_one() -> None:
         f"Q{i}" for i in range(8)
     ]  # note a first
     assert len(study.cards(1, 1)) == 5 and study.cards(1, 2) == []
+
+
+def test_the_batch_size_is_a_ceiling_a_batch_may_be_smaller() -> None:
+    cards_for(note("a"), 8)
+    cards_for(note("b"), 7)
+    assert [x.total for x in study.batches(1, 4)] == [4, 4, 4, 3]
+    assert [len(study.cards(1, n, 4)) for n in range(5)] == [4, 4, 4, 3, 0]
+    assert max(x.total for x in study.batches(1)) == study.BATCH == 10
 
 
 def test_a_batch_is_titled_after_its_notes() -> None:
@@ -170,3 +179,11 @@ def test_a_choice_outside_the_options_is_simply_wrong(chosen: list[int]) -> None
     cards_for(note("a"), 1)
     result = study.answer(study.cards(1, 0)[0].id, chosen)
     assert result and not result.correct
+
+
+def test_the_study_batch_setting_sets_the_batch_size(authed: TestClient) -> None:
+    cards_for(note("a"), 8)
+    assert [b["total"] for b in authed.get("/api/study/1/batches").json()] == [8]
+    assert authed.put("/api/settings", json={"study_batch": 3}).status_code == 200
+    assert [b["total"] for b in authed.get("/api/study/1/batches").json()] == [3, 3, 2]
+    assert len(authed.get("/api/study/1/batches/2").json()) == 2

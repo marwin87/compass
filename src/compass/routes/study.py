@@ -38,6 +38,11 @@ def _is_stopped(run: str) -> bool:
         return bool(run) and run in _stopped
 
 
+def _size() -> int:
+    """Most cards in a batch: the `study_batch` setting."""
+    return int(str(settings.current()["study_batch"]))
+
+
 def _category(category_id: int) -> None:
     if all(c.id != category_id for c in categories.list_categories()):
         raise api.not_found("Category")
@@ -94,13 +99,13 @@ def stop(run: str) -> None:
 @router.get("/{category}/batches")
 def batches(category: int) -> list[study.Batch]:
     _category(category)
-    return study.batches(category)
+    return study.batches(category, _size())
 
 
 @router.get("/{category}/batches/{n}")
 def batch(category: int, n: int) -> list[study.Card]:
     _category(category)
-    cards = study.cards(category, n)
+    cards = study.cards(category, n, _size())
     if not cards:
         raise api.not_found("Batch")
     return cards

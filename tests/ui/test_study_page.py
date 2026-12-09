@@ -101,15 +101,16 @@ def test_the_sidebar_link_looks_like_the_ask_button_and_goes_when_study_mode_is_
     assert '"study_mode": true' in page  # on by default, embedded for the script
 
 
-def test_the_study_mode_switch_is_an_ai_row_in_appearance(
-    authed: TestClient,
-) -> None:
+def test_the_study_settings_are_their_own_ai_section(authed: TestClient) -> None:
     from compass.ui.settings_page import render_settings
 
     page = render_settings("en")
+    assert '<section class="ssec" id="study" data-ai hidden>' in page
+    study = page.split('id="study"')[1].split("</section>")[0]
+    assert STRINGS["en"]["study_title"] in study
+    assert 'id="ctl-study"' in study and 'id="ctl-study-batch"' in study
     appearance = page.split('id="appearance"')[1].split("</section>")[0]
-    row = appearance.split('id="ctl-study"')[0].rsplit('<div class="srow"', 1)[1]
-    assert "data-ai hidden" in row and STRINGS["en"]["set_study"] in row
+    assert "ctl-study" not in appearance  # not among the appearance settings
 
 
 def test_a_question_can_be_translated_from_the_card() -> None:
