@@ -49,7 +49,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 # ===== A. CONFIG (edit) ==================================================================================
 OUT_DIR = ROOT / "docs" / "screenshots"
-VIEWPORT = {"width": 1280, "height": 960}
+VIEWPORT = {"width": 1280, "height": 1200}  # tall enough for the whole side panel (logo to Log out) without scrolling
 LOCALE = "en-US"  # the browser language; many apps pick their UI language from it
 COLOR_SCHEME = "dark"  # "dark" | "light"; for apps that follow the OS theme
 PASSWORD = "screenshots"  # the login used below (steps/seed), set through ENV when the app needs one

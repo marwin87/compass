@@ -64,7 +64,7 @@ def test_the_study_page_has_the_app_sidebar(authed: TestClient) -> None:
     for marker in (
         'class="app" id="app"',
         '<aside id="side">',
-        '<div class="logo">',
+        'id="sidetoggle"',
         ">Compass ",
         'href="/settings"',
         'id="kbbtn"',

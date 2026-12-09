@@ -39,12 +39,24 @@ SHELL_CSS = asset(
     "shell.css"
 )  # the grid and sidebar the notes page and the study page share
 APP_CSS = asset("app.css")
+BRAND_HTML = asset(
+    "sidebrand.html"
+)  # the logo that folds the sidebar: one component for the notes, study and Settings pages
+BRAND_CSS = asset("sidebrand.css")
 
 INDEX_HTML = (
     asset("index.html")
     .replace("<!--FAVICON-->", FAVICON_LINK)
+    .replace("<!--BRAND-->", BRAND_HTML)
     .replace(
-        "/*CSS*/", COMMON_CSS + SHELL_CSS + APP_CSS + READER_CSS + EDITOR_CSS + CHAT_CSS
+        "/*CSS*/",
+        COMMON_CSS
+        + BRAND_CSS
+        + SHELL_CSS
+        + APP_CSS
+        + READER_CSS
+        + EDITOR_CSS
+        + CHAT_CSS,
     )
     .replace("/*APP_JS*/", asset("app.js"))
     .replace("/*CORE*/", core.CORE_JS)

@@ -1257,5 +1257,6 @@ addEventListener(
     {passive: true},
 );
 updateNav();
+wireSide(); // the logo folds the sidebar, like on the other pages (core.js)
 fillIcons();
 setAiReady(AI_READY);

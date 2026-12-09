@@ -1,0 +1,130 @@
+.brand {
+    position: relative;
+    width: calc(100% + 5px);
+    margin: 0 0 14px -5px;
+    padding: 4px 8px 4px 4px;
+    border: 1px solid transparent;
+    border-radius: 14px;
+    background: none;
+    color: inherit;
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: background var(--ease),
+    border-color var(--ease),
+    transform var(--ease),
+    width 0.55s cubic-bezier(0.45, 0, 0.2, 1);
+}
+
+.brand:hover {
+    background: rgba(255, 255, 255, 0.06);
+    border-color: var(--line);
+}
+
+.brand:active {
+    transform: scale(0.985);
+}
+
+.brand:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+.brand .dot {
+    position: relative;
+    flex: none;
+}
+
+.brand .tagline {
+    display: block;
+}
+
+.btext {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    white-space: nowrap;
+    transition: opacity 0.3s;
+}
+
+.bname {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.bchev {
+    position: absolute;
+    right: 8px;
+    bottom: 5px;
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 7px;
+    color: var(--muted);
+    opacity: 0.7;
+    transition: opacity var(--ease),
+    background var(--ease),
+    color var(--ease);
+}
+
+.brand:hover .bchev {
+    opacity: 1;
+    background: var(--accent-soft);
+    color: var(--accent-light);
+}
+
+.bdg {
+    display: none;
+    position: absolute;
+    right: -7px;
+    bottom: -7px;
+    width: 20px;
+    height: 20px;
+    place-items: center;
+    border-radius: 50%;
+    border: 2px solid var(--accent);
+    background: var(--panel);
+    color: var(--accent-light);
+    box-shadow: 0 0 0 2px var(--side);
+}
+
+.brand .dot polygon {
+    transform-origin: 12px 12px;
+    transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@media (min-width: 901px) {
+    .brand:hover .dot polygon {
+        transform: rotate(-135deg);
+    }
+
+    html[data-side="slim"] .brand:hover .dot polygon {
+        transform: rotate(45deg);
+    }
+
+    html[data-side="slim"] .brand {
+        width: 50px;
+    }
+
+    html[data-side="slim"] .btext,
+    html[data-side="slim"] .bchev {
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    html[data-side="slim"] .bdg {
+        display: grid;
+    }
+
+    html[data-side="slim"] .bdg .ic {
+        transform: rotate(180deg);
+    }
+}
+
+@media (max-width: 900px) {
+    .bchev {
+        display: none;
+    }
+}

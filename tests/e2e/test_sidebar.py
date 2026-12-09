@@ -64,3 +64,25 @@ def test_the_bracket_key_and_escape(app: Page) -> None:
     expect(app.locator("#grp-tag")).to_be_hidden()
     app.keyboard.press("[")
     expect(app.locator("html")).not_to_have_attribute("data-side", "slim")
+
+
+def test_the_same_logo_folds_the_sidebar_on_every_page(app: Page) -> None:
+    for path in ("/", "/study", "/settings"):
+        app.goto(path)
+        side = app.locator("#side, .snav")
+        expect(app.locator("#sidetoggle")).to_have_count(1)
+        before = side.bounding_box()
+        assert before is not None and before["width"] > 200
+        app.locator("#sidetoggle").click()
+        expect(app.locator("html")).to_have_attribute("data-side", "slim")
+        after = side.bounding_box()
+        assert after is not None and after["width"] < 80
+        # the logo and the way out stay, and the choice follows to the next page
+        expect(app.locator("#sidetoggle .dot")).to_be_visible()
+        expect(side.get_by_role("button", name=T["logout"])).to_be_visible()
+        app.locator("#sidetoggle").click()
+        expect(app.locator("html")).not_to_have_attribute("data-side", "slim")
+    app.goto("/")
+    app.locator("#sidetoggle").click()
+    app.goto("/settings")
+    expect(app.locator("html")).to_have_attribute("data-side", "slim")

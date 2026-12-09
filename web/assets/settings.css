@@ -24,27 +24,12 @@ body {
     top: 0;
     align-self: start;
     height: 100vh;
-    padding: 22px 16px;
+    padding: 22px 12px;
     border-right: 1px solid var(--line);
     background: var(--side);
     display: flex;
     flex-direction: column;
     gap: 6px;
-}
-
-.slogo {
-    display: block;
-    color: inherit;
-    text-decoration: none;
-    margin: 0 0 18px;
-}
-
-.slogo .tagline {
-    font-size: 12px;
-    font-weight: 400;
-    color: var(--faint);
-    line-height: 1.2;
-    margin-top: 3px;
 }
 
 .sback {
@@ -98,6 +83,47 @@ body {
 
 .snav nav a .ic {
     color: var(--accent-light);
+}
+
+@media (min-width: 901px) {
+    .sapp {
+        transition: grid-template-columns 0.55s cubic-bezier(0.45, 0, 0.2, 1);
+    }
+
+    html[data-side="slim"] .sapp {
+        grid-template-columns: 64px minmax(0, 1fr);
+    }
+
+    html[data-side="slim"] .snav {
+        padding: 22px 12px 14px;
+        align-items: flex-start;
+        overflow-x: hidden;
+    }
+
+    html[data-side="slim"] .snav h1,
+    html[data-side="slim"] .snav .lbl {
+        display: none;
+    }
+
+    html[data-side="slim"] .snav nav {
+        justify-items: start;
+        gap: 4px;
+    }
+
+    html[data-side="slim"] .snav nav a,
+    html[data-side="slim"] .sback,
+    html[data-side="slim"] .slogout .btn {
+        width: 40px;
+        height: 40px;
+        padding: 0;
+        margin: 0;
+        justify-content: center;
+        border-radius: 12px;
+    }
+
+    html[data-side="slim"] .sback {
+        margin-bottom: 10px;
+    }
 }
 
 .scontent {
@@ -804,19 +830,18 @@ a.btn {
         margin: 0;
     }
 
-    .slogo {
+    .snav .brand {
+        width: auto;
         margin: 0 8px 0 0;
-    }
-
-    .slogo .tagline {
-        display: none;
-    }
-
-    .slogo .logo {
+        padding: 0;
         font-size: 17px;
     }
 
-    .slogo .dot {
+    .snav .brand .tagline {
+        display: none;
+    }
+
+    .snav .brand .dot {
         width: 32px;
         height: 32px;
         border-radius: 10px;

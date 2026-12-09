@@ -9,7 +9,7 @@ key in `settings.SPEC`, a control here, an i18n label and a test.
 from collections.abc import Mapping
 
 from compass.ui import asset, core
-from compass.ui.page import COMMON_CSS, FAVICON_LINK, fill
+from compass.ui.page import BRAND_CSS, BRAND_HTML, COMMON_CSS, FAVICON_LINK, fill
 
 SETTINGS_CSS = asset("settings.css")
 SETTINGS_JS = asset("settings.js")
@@ -33,14 +33,15 @@ _SECTIONS = (
 AI_SECTIONS = ("load", "study")  # shown only while AI is on
 
 _NAV = "".join(
-    f'      <a href="#{sid}" data-sec="{sid}"{" data-ai hidden" if sid in AI_SECTIONS else ""}><span class="ic" data-icon="{ic}" data-size="16"></span>[[{key}]]{AI_TAG if sid in AI_SECTIONS else ""}</a>\n'
+    f'      <a href="#{sid}" data-sec="{sid}" title="[[{key}]]"{" data-ai hidden" if sid in AI_SECTIONS else ""}><span class="ic" data-icon="{ic}" data-size="16"></span><span class="lbl">[[{key}]]{AI_TAG if sid in AI_SECTIONS else ""}</span></a>\n'
     for sid, key, ic in _SECTIONS
 )
 
 SETTINGS_HTML = (
     asset("settings.html")
     .replace("<!--FAVICON-->", FAVICON_LINK)
-    .replace("/*CSS*/", COMMON_CSS + SETTINGS_CSS)
+    .replace("<!--BRAND-->", BRAND_HTML)
+    .replace("/*CSS*/", COMMON_CSS + BRAND_CSS + SETTINGS_CSS)
     .replace("<!--NAV-->", _NAV)
     .replace("/*CORE*/", core.CORE_JS)
     .replace("/*SETTINGS_JS*/", SETTINGS_JS)

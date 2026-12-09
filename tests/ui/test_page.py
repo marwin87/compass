@@ -31,6 +31,20 @@ def test_the_folded_sidebar_comes_from_the_setting_without_a_flash() -> None:
     assert not folded(render_study("en", {"side_collapsed": False}))
 
 
+def test_every_page_with_a_sidebar_uses_the_one_logo_component() -> None:
+    from compass.ui.settings_page import render_settings
+    from compass.ui.study_page import render_study
+
+    for page in (
+        render_index("en"),
+        render_study("en"),
+        render_settings("en"),
+    ):
+        assert page.count('id="sidetoggle"') == 1
+        assert 'class="logo brand"' in page and 'class="slogo"' not in page
+        assert "<!--BRAND-->" not in page
+
+
 def test_home_follows_accept_language(anon: TestClient) -> None:
     with anon as c:
         login_cookie(c)

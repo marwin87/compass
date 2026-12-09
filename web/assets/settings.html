@@ -10,22 +10,14 @@
 <body>
 <div class="sapp">
     <aside class="snav">
-        <a class="slogo" href="/" aria-label="Compass">
-            <div class="logo">
-                <div class="dot"><span class="ic" data-icon="compass" data-size="22"></span></div>
-                <div>
-                    <div>Compass <span class="aitag" data-ai hidden><span class="ic" data-icon="spark"
-                                                                          data-size="10"></span>AI</span></div>
-                    <div class="tagline">[[tagline]]</div>
-                </div>
-            </div>
-        </a>
-        <a class="btn primary newbtn sback" href="/"><span class="ic" data-icon="chevron-left" data-size="16"></span>[[settings_back]]</a>
+        <!--BRAND-->
+        <a class="btn primary newbtn sback" href="/" title="[[settings_back]]"><span class="ic" data-icon="chevron-left" data-size="16"></span><span
+                class="lbl">[[settings_back]]</span></a>
         <h1>[[settings_title]]</h1>
         <nav id="snav" aria-label="[[settings_title]]">
             <!--NAV-->    </nav>
         <form class="slogout" method="post" action="/logout">
-            <button class="btn wide sidebtn"><span class="ic" data-icon="logout"></span>[[logout]]</button>
+            <button class="btn wide sidebtn" title="[[logout]]"><span class="ic" data-icon="logout"></span><span class="lbl">[[logout]]</span></button>
         </form>
     </aside>
     <main class="scontent">

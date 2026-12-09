@@ -518,7 +518,8 @@ function wireShell() {
     return setMenu;
 }
 
-// --- the collapsible sidebar (desktop only): `data-side="slim"` on <html> is set by the server from the
+// --- the collapsible sidebar (desktop only; one component for the notes, study and Settings pages: `sidebrand.html` is the
+// logo button, `sidebrand.css` its look, `wireSide` its behaviour): `data-side="slim"` on <html> is set by the server from the
 // `side_collapsed` setting, so there is no flash. Folded, the categories, tags and study pages open as a small
 // panel (`.sidegroup.pop`) beside their icon (`.railbtn`).
 const sideSlim = () => document.documentElement.dataset.side === "slim";
@@ -540,7 +541,7 @@ function showSide(/** @type {boolean} */ slim) {
         btn = $("#sidetoggle");
     btn.setAttribute("aria-expanded", String(!slim));
     btn.setAttribute("aria-label", label);
-    btn.title = label;
+    btn.title = label + " ([)";
     document.dispatchEvent(new CustomEvent("sidechange")); // the lists measured while hidden fit themselves again
 }
 
@@ -552,7 +553,10 @@ async function toggleSide() {
 
 function wireSide() {
     showSide(sideSlim());
-    $("#sidetoggle").addEventListener("click", toggleSide);
+    $("#sidetoggle").addEventListener("click", () => {
+        if (sideDesktop()) toggleSide();
+        else if (location.pathname !== "/") location.assign("/"); // on a phone the logo is only a way home
+    });
     document.querySelectorAll(".railbtn").forEach((/** @type {HTMLElement} */ b) =>
         b.addEventListener("click", () => {
             const group = $("#" + b.dataset.group),
