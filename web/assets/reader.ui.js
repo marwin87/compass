@@ -90,16 +90,21 @@ function mdBlocksDom(blocks, ctx) {
         if (b.t === "quote") return h("blockquote", {}, mdBlocksDom(b.c, ctx));
         if (b.t === "callout") {
             const [label, ic] = CALLOUTS[b.kind];
+            const name = ctx.lang && I18N.callouts[ctx.lang] ? I18N.callouts[ctx.lang][label] : tr(label);
+            const body = h("div", {class: "callbody"}, mdBlocksDom(b.c, ctx));
+            if (b.fold)
+                // foldable (`[!tip]-` closed, `[!tip]+` open): a <details> built with DOM calls, titled by its own text
+                return h(
+                    "details",
+                    {class: "callout fold " + b.kind, open: b.fold === "+"},
+                    h("summary", {class: "calltitle"}, icon(ic, 16), h("span", {}, b.title || name), h("span", {class: "foldic"}, icon("chevron-down", 14))),
+                    body,
+                );
             return h(
                 "div",
                 {class: "callout " + b.kind, role: "note"},
-                h(
-                    "div",
-                    {class: "calltitle"},
-                    icon(ic, 16),
-                    h("span", {}, ctx.lang && I18N.callouts[ctx.lang] ? I18N.callouts[ctx.lang][label] : tr(label)),
-                ),
-                h("div", {class: "callbody"}, mdBlocksDom(b.c, ctx)),
+                h("div", {class: "calltitle"}, icon(ic, 16), h("span", {}, name)),
+                body,
             );
         }
         if (b.t === "ul" || b.t === "ol") {

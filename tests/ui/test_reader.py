@@ -160,6 +160,30 @@ def test_blockquote_and_callouts() -> None:
     assert blocks[2]["kind"] == "warning" and blocks[3]["kind"] == "warning"
 
 
+def test_a_foldable_callout_has_a_title_and_a_state() -> None:
+    closed, opened, plain_callout = js(
+        "mdParse(A)",
+        "> [!TIP]- Podpowiedź\n> treść\n> ```python\n> x = 1\n> ```\n\n> [!note]+ Otwarta\n> a\n\n> [!tip] zwykły\n> b",
+    )
+    assert (closed["kind"], closed["fold"], closed["title"]) == (
+        "tip",
+        "-",
+        "Podpowiedź",
+    )
+    assert [b["t"] for b in closed["c"]] == ["p", "code"]  # the body keeps its blocks
+    assert (opened["fold"], opened["title"]) == ("+", "Otwarta")
+    assert "fold" not in plain_callout and plain(plain_callout["c"][0]["c"]).startswith(
+        "zwykły"
+    )  # a plain callout is unchanged
+
+
+def test_a_foldable_callout_is_a_details_element() -> None:
+    from compass.ui.reader import READER_CSS, READER_UI_JS
+
+    assert '"details"' in READER_UI_JS and 'b.fold === "+"' in READER_UI_JS
+    assert "details.callout[open]" in READER_CSS
+
+
 @pytest.mark.parametrize(
     "kind", ["note", "info", "tip", "warning", "important", "success"]
 )

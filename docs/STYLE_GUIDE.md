@@ -180,7 +180,8 @@ Also run `uv run ruff format . && uv run ruff check . && uv run mypy src tests &
 - **Supported:** H1-H6, paragraphs, bold, italic, strikethrough, inline code, fenced code (with language),
   ordered/unordered/nested lists, blockquotes, links and bare URLs, GFM tables (alignment, `\|`), rules,
   callouts `> [!NOTE|INFO|TIP|WARNING|IMPORTANT|SUCCESS]` (`CAUTION` = warning). Callout labels are translated
-  (`callout_*`).
+  (`callout_*`). A foldable callout, `> [!TIP]- Title` (closed) or `> [!TIP]+ Title` (open), is a `<details>`
+  built with DOM calls: the text after the marker is its title (in a plain callout it is the first line of the body).
 - **Code blocks:** own tiny highlighter (`mdHighlight`: js/ts, python, sql, json, bash, yaml, css, html), language
   from the fence or guessed (`hlDetect`), label in the corner, Copy button with an in-place confirmation,
   horizontal scroll. Never highlight code over 30 000 characters. Add a language by adding to `HL_LANGS`.

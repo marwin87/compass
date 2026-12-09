@@ -385,6 +385,31 @@
     font-size: 0.97em;
 }
 
+details.callout > summary {
+    cursor: pointer;
+    list-style: none;
+    user-select: none;
+    margin-bottom: 0;
+}
+
+details.callout > summary::-webkit-details-marker {
+    display: none;
+}
+
+details.callout > summary .foldic {
+    margin-left: auto;
+    display: inline-flex;
+    transition: transform 0.15s ease-out;
+}
+
+details.callout[open] > summary {
+    margin-bottom: 8px;
+}
+
+details.callout[open] > summary .foldic {
+    transform: rotate(180deg);
+}
+
 .callbody > *:last-child {
     margin-bottom: 0;
 }

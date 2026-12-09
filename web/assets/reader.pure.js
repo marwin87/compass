@@ -5,7 +5,8 @@ const MD_HEAD = /^\s{0,3}(#{1,6})\s+(.*?)(?:\s+#+)?\s*$/;
 const MD_FENCE = /^\s{0,3}(```+|~~~+)\s*([^\s`]*)[^`]*$/;
 const MD_QUOTE = /^\s{0,3}>\s?(.*)$/;
 const MD_SEP = /^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$/;
-const MD_CALLOUT = /^\[!(note|info|tip|warning|caution|important|success)\]\s*(.*)$/i;
+// `[!tip]-` is a foldable callout, closed; `[!tip]+` open (as in Obsidian): the text after it is its title
+const MD_CALLOUT = /^\[!(note|info|tip|warning|caution|important|success)\]([+-]?)\s*(.*)$/i;
 const mdIndent = (s) => s.length - s.trimStart().length;
 
 function mdCells(line) {
@@ -111,9 +112,13 @@ function mdBlocks(lines) {
             }
             const co = MD_CALLOUT.exec(inner[0].trim());
             if (co) {
-                const rest = co[2] ? [co[2], ...inner.slice(1)] : inner.slice(1);
-                const kind = co[1].toLowerCase();
-                out.push({t: "callout", kind: kind === "caution" ? "warning" : kind, c: mdBlocks(rest)});
+                const kind = co[1].toLowerCase(),
+                    fold = co[2];
+                // a plain callout starts its body with the text after the marker; a foldable one titles itself with it
+                const rest = !fold && co[3] ? [co[3], ...inner.slice(1)] : inner.slice(1);
+                const block = {t: "callout", kind: kind === "caution" ? "warning" : kind, c: mdBlocks(rest)};
+                if (fold) Object.assign(block, {fold, title: co[3]});
+                out.push(block);
             } else out.push({t: "quote", c: mdBlocks(inner)});
         } else if (mdTableAt(lines, i)) {
             const head = mdCells(lines[i]).map(mdInline);
