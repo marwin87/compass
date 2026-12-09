@@ -528,6 +528,7 @@ function renderCategories() {
         ),
     );
     fitList("cat", CAT_PREVIEW + 1, catsOpen); // +1: the "All" entry
+    $("#catrb").classList.toggle("active", state.category !== null); // the folded sidebar shows a dot on the icon of an active filter
 }
 
 const TAG_PREVIEW = 9;
@@ -569,6 +570,7 @@ function renderTagbar() {
         ),
     );
     fitTags();
+    $("#tagrb").classList.toggle("active", state.sel.size > 0);
 }
 
 function categoryBadge(id) {
@@ -1622,6 +1624,10 @@ $("#tagmore").addEventListener("click", () => {
     fitTags();
 });
 const openMenu = wireShell(); // the slide-in menu and the shortcuts button (core.js)
+document.addEventListener("sidechange", () => {
+    fitList("cat", CAT_PREVIEW + 1, catsOpen);
+    fitTags();
+});
 $("#shortcut").textContent = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent) ? "⌘ K" : "Ctrl K";
 document.addEventListener("keydown", (e) => {
     if (document.querySelector("dialog[open]") || aiBlocked()) return; // a dialog handles its own keys (Esc closes it natively); the page is blocked while AI works

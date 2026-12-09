@@ -514,7 +514,90 @@ function wireShell() {
         showShortcuts();
     });
     $("#scrim").addEventListener("click", () => setMenu(false));
+    wireSide();
     return setMenu;
+}
+
+// --- the collapsible sidebar (desktop only): `data-side="slim"` on <html> is set by the server from the
+// `side_collapsed` setting, so there is no flash. Folded, the categories, tags and study pages open as a small
+// panel (`.sidegroup.pop`) beside their icon (`.railbtn`).
+const sideSlim = () => document.documentElement.dataset.side === "slim";
+const sideDesktop = () => matchMedia("(min-width: 901px)").matches;
+
+function closeSideGroups() {
+    document.querySelectorAll(".sidegroup.pop").forEach((g) => g.classList.remove("pop"));
+    document.querySelectorAll(".railbtn.open").forEach((b) => {
+        b.classList.remove("open");
+        b.setAttribute("aria-expanded", "false");
+    });
+}
+
+function showSide(/** @type {boolean} */ slim) {
+    closeSideGroups();
+    if (slim) document.documentElement.dataset.side = "slim";
+    else delete document.documentElement.dataset.side;
+    const label = tr(slim ? "side_expand" : "side_collapse"),
+        btn = $("#sidetoggle");
+    btn.setAttribute("aria-expanded", String(!slim));
+    btn.setAttribute("aria-label", label);
+    btn.title = label;
+    document.dispatchEvent(new CustomEvent("sidechange")); // the lists measured while hidden fit themselves again
+}
+
+async function toggleSide() {
+    const before = sideSlim();
+    showSide(!before);
+    if (!(await saveSettings({side_collapsed: !before}))) showSide(before);
+}
+
+function wireSide() {
+    showSide(sideSlim());
+    $("#sidetoggle").addEventListener("click", toggleSide);
+    document.querySelectorAll(".railbtn").forEach((/** @type {HTMLElement} */ b) =>
+        b.addEventListener("click", () => {
+            const group = $("#" + b.dataset.group),
+                open = !group.classList.contains("pop");
+            closeSideGroups();
+            if (!open) return;
+            group.style.setProperty("--pop-top", Math.max(8, b.getBoundingClientRect().top - 8) + "px");
+            group.classList.add("pop");
+            b.classList.add("open");
+            b.setAttribute("aria-expanded", "true");
+        }),
+    );
+    document.querySelectorAll(".sidegroup").forEach((g) =>
+        g.addEventListener("click", (e) => {
+            if (/** @type {HTMLElement} */ (e.target).closest(".cat")) closeSideGroups(); // a pick closes it; tags stay for a multiple choice
+        }),
+    );
+    document.addEventListener("click", (e) => {
+        const t = /** @type {HTMLElement} */ (e.target);
+        if (t.isConnected && !t.closest(".sidegroup.pop, .railbtn")) closeSideGroups(); // a re-rendered entry is no longer in the page: not an outside click
+    });
+    document.addEventListener(
+        "keydown",
+        (e) => {
+            if (e.key === "Escape" && document.querySelector(".sidegroup.pop")) {
+                e.stopImmediatePropagation(); // closes the panel only, not the filters
+                closeSideGroups();
+            } else if (
+                e.key === "[" &&
+                !e.ctrlKey &&
+                !e.metaKey &&
+                !e.altKey &&
+                !e.repeat &&
+                sideDesktop() &&
+                !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) &&
+                !(/** @type {HTMLElement} */ (document.activeElement).isContentEditable) &&
+                !document.querySelector("dialog[open]") &&
+                !aiBlocked()
+            ) {
+                e.preventDefault();
+                toggleSide();
+            }
+        },
+        true,
+    );
 }
 
 // --- placeholders: one shimmering block, used to build skeleton loading states
@@ -562,6 +645,7 @@ const SHORTCUTS = [
     [["N"], "sc_new"],
     [["↑", "↓"], "sc_move"],
     [["T"], "sc_theme"],
+    [["["], "sc_side"],
     [["?"], "sc_help"],
     [["Esc"], "sc_clear"],
     [["Esc"], "sc_reading_exit"],

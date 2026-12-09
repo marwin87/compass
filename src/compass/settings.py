@@ -59,6 +59,9 @@ SPEC: dict[str, Setting] = {
     "study_mode": Setting(
         True, _bool
     ),  # the study mode: its sidebar link and page (Appearance; only with AI on)
+    "side_collapsed": Setting(
+        False, _bool
+    ),  # the sidebar folded to a strip of icons (desktop; the chevron or the [ key)
     "study_batch": Setting(
         10, _int_between(1, 10)
     ),  # most questions in one study batch (Appearance; 10 is the ceiling, a batch may hold fewer)

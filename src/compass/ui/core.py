@@ -50,6 +50,7 @@ def inject(page: str, lang: str, settings: Mapping[str, object] | None = None) -
     theme = (
         theme if theme in ("dark", "light") else "dark"
     )  # never put anything else in an attribute
+    side = ' data-side="slim"' if values.get("side_collapsed") is True else ""
     return page.replace("/*I18N*/", script).replace(
-        'data-theme="dark"', f'data-theme="{theme}"', 1
+        'data-theme="dark"', f'data-theme="{theme}"{side}', 1
     )

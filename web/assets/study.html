@@ -10,28 +10,39 @@
 <body>
 <div class="app" id="app">
     <aside id="side">
-        <a class="slogo" href="/" aria-label="Compass">
-            <div class="logo">
-                <div class="dot"><span class="ic" data-icon="compass" data-size="22"></span></div>
-                <div>
-                    <div>Compass <span class="aitag" data-ai hidden><span class="ic" data-icon="spark"
-                                                                          data-size="10"></span>AI</span></div>
-                    <div class="tagline">[[tagline]]</div>
+        <div class="logorow">
+            <a class="slogo" href="/" aria-label="Compass">
+                <div class="logo">
+                    <div class="dot"><span class="ic" data-icon="compass" data-size="22"></span></div>
+                    <div class="logotext">
+                        <div>Compass <span class="aitag" data-ai hidden><span class="ic" data-icon="spark"
+                                                                              data-size="10"></span>AI</span></div>
+                        <div class="tagline">[[tagline]]</div>
+                    </div>
                 </div>
-            </div>
-        </a>
-        <a class="btn primary wide newbtn" href="/"><span class="ic" data-icon="chevron-left" data-size="16"></span>[[settings_back]]</a>
-        <h4><span>[[study_title]]</span></h4>
-        <nav class="catlist" id="studynav" aria-label="[[study_title]]"></nav>
+            </a>
+        </div>
+        <a class="btn primary wide newbtn" href="/" title="[[settings_back]]"><span class="ic" data-icon="chevron-left" data-size="16"></span><span
+                class="lbl">[[settings_back]]</span></a>
+        <div class="sidegroup" id="grp-study">
+            <h4><span>[[study_title]]</span></h4>
+            <nav class="catlist" id="studynav" aria-label="[[study_title]]"></nav>
+        </div>
+        <button type="button" class="railbtn" id="studyrb" data-group="grp-study" aria-haspopup="true" aria-expanded="false"
+                aria-label="[[study_title]]" title="[[study_title]]"><span class="ic" data-icon="book" data-size="20"></span>
+        </button>
         <div class="spacer"></div>
-        <div class="sidepair"><a class="btn sidebtn" href="/settings"><span class="ic" data-icon="cog"></span>[[settings_title]]</a>
+        <div class="sidepair"><a class="btn sidebtn" href="/settings" title="[[settings_title]]"><span class="ic" data-icon="cog"></span><span
+                class="lbl">[[settings_title]]</span></a>
             <button type="button" class="btn sidebtn" id="kbbtn" aria-label="[[sc_help]]" title="[[sc_help]]"><span
                     class="ic" data-icon="keyboard"></span></button>
         </div>
         <form method="post" action="/logout">
-            <button class="btn wide sidebtn"><span class="ic" data-icon="logout"></span>[[logout]]</button>
+            <button class="btn wide sidebtn" title="[[logout]]"><span class="ic" data-icon="logout"></span><span class="lbl">[[logout]]</span></button>
         </form>
     </aside>
+    <button type="button" class="railtoggle" id="sidetoggle" aria-expanded="true"><span class="ic" data-icon="chevron-left"
+                                                                                       data-size="14"></span></button>
     <div class="scrim" id="scrim" hidden></div>
     <main>
         <header class="sthead">

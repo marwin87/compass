@@ -10,52 +10,74 @@
 <body>
 <div class="app" id="app" data-view="list">
     <aside id="side">
-        <div class="logo">
-            <div class="dot"><span class="ic" data-icon="compass" data-size="22"></span></div>
-            <div>
-                <div>Compass <span class="aitag" data-ai hidden><span class="ic" data-icon="spark"
-                                                                      data-size="10"></span>AI</span></div>
-                <div class="tagline">[[tagline]]</div>
+        <div class="logorow">
+            <div class="logo">
+                <div class="dot"><span class="ic" data-icon="compass" data-size="22"></span></div>
+                <div class="logotext">
+                    <div>Compass <span class="aitag" data-ai hidden><span class="ic" data-icon="spark"
+                                                                          data-size="10"></span>AI</span></div>
+                    <div class="tagline">[[tagline]]</div>
+                </div>
             </div>
         </div>
-        <button type="button" class="btn primary wide newbtn" id="new">[[new_note]]</button>
-        <h4><span>[[categories_h]]</span><a class="linkbtn" href="/settings#categories" title="[[manage_title]]">[[manage_categories]]<span
-                class="ic" data-icon="settings" data-size="15"></span></a></h4>
-        <div class="catlist" id="catbar"></div>
-        <button type="button" class="moretags" id="catmore" hidden><span id="catmoretext"></span><span class="ic"
-                                                                                                       data-icon="chevron-down"
-                                                                                                       data-size="15"></span>
-        </button>
-        <h4><span>[[tags_h]]</span><a class="linkbtn" href="/settings#tags" title="[[tags_manage_title]]">[[manage_categories]]<span
-                class="ic" data-icon="settings" data-size="15"></span></a></h4>
-        <div class="chips tagbar" id="tagbar"></div>
-        <button type="button" class="moretags" id="tagmore" hidden><span id="tagmoretext"></span><span class="ic"
-                                                                                                       data-icon="chevron-down"
-                                                                                                       data-size="15"></span>
+        <button type="button" class="btn primary wide newbtn" id="new" title="[[new_note]]"><span class="ic" data-icon="plus"
+                                                                                                data-size="20"></span><span
+                class="lbl">[[new_note]]</span></button>
+        <div class="sidegroup" id="grp-cat">
+            <h4><span>[[categories_h]]</span><a class="linkbtn" href="/settings#categories" title="[[manage_title]]">[[manage_categories]]<span
+                    class="ic" data-icon="settings" data-size="15"></span></a></h4>
+            <div class="catlist" id="catbar"></div>
+            <button type="button" class="moretags" id="catmore" hidden><span id="catmoretext"></span><span class="ic"
+                                                                                                           data-icon="chevron-down"
+                                                                                                           data-size="15"></span>
+            </button>
+        </div>
+        <button type="button" class="railbtn" id="catrb" data-group="grp-cat" aria-haspopup="true" aria-expanded="false"
+                aria-label="[[categories_h]]" title="[[categories_h]]"><span class="ic" data-icon="layers"
+                                                                             data-size="20"></span></button>
+        <div class="sidegroup" id="grp-tag">
+            <h4><span>[[tags_h]]</span><a class="linkbtn" href="/settings#tags" title="[[tags_manage_title]]">[[manage_categories]]<span
+                    class="ic" data-icon="settings" data-size="15"></span></a></h4>
+            <div class="chips tagbar" id="tagbar"></div>
+            <button type="button" class="moretags" id="tagmore" hidden><span id="tagmoretext"></span><span class="ic"
+                                                                                                           data-icon="chevron-down"
+                                                                                                           data-size="15"></span>
+            </button>
+        </div>
+        <button type="button" class="railbtn" id="tagrb" data-group="grp-tag" aria-haspopup="true" aria-expanded="false"
+                aria-label="[[tags_h]]" title="[[tags_h]]"><span class="ic" data-icon="tag" data-size="20"></span>
         </button>
         <div class="catlist trashlist">
-            <button type="button" class="cat" id="trashbtn"><span class="ic" data-icon="trash" data-size="16"></span><span>[[trash_h]]</span><span
+            <button type="button" class="cat" id="trashbtn" title="[[trash_h]]"><span class="ic" data-icon="trash" data-size="16"></span><span
+                    class="lbl">[[trash_h]]</span><span
                     class="n" id="trashn"></span></button>
         </div>
-        <div class="sep"></div>
-        <h4><span>[[how_h]]</span></h4>
-        <ul class="legend muted">
-            <li><span class="ic" data-icon="search"></span><span>[[legend1]]</span></li>
-            <li><span class="ic" data-icon="zap"></span><span>[[legend2]]</span></li>
-            <li><span class="ic" data-icon="star"></span><span>[[legend3]]</span></li>
-        </ul>
+        <div class="sidehelp">
+            <div class="sep"></div>
+            <h4><span>[[how_h]]</span></h4>
+            <ul class="legend muted">
+                <li><span class="ic" data-icon="search"></span><span>[[legend1]]</span></li>
+                <li><span class="ic" data-icon="zap"></span><span>[[legend2]]</span></li>
+                <li><span class="ic" data-icon="star"></span><span>[[legend3]]</span></li>
+            </ul>
+        </div>
         <div class="spacer"></div>
-        <a class="btn aibtn askbtn wide" id="studylink" href="/study" data-ai hidden><span class="ic" data-icon="book"
-                                                                                                                  data-size="18"></span>[[study_title]]<span
+        <a class="btn aibtn askbtn wide" id="studylink" href="/study" data-ai hidden title="[[study_title]]"><span class="ic"
+                                                                                                                  data-icon="book"
+                                                                                                                  data-size="18"></span><span
+                class="lbl">[[study_title]]</span><span
                 class="aitag"><span class="ic" data-icon="spark" data-size="9"></span>AI</span></a>
-        <div class="sidepair"><a class="btn sidebtn" href="/settings"><span class="ic" data-icon="cog"></span>[[settings_title]]</a>
+        <div class="sidepair"><a class="btn sidebtn" href="/settings" title="[[settings_title]]"><span class="ic" data-icon="cog"></span><span
+                class="lbl">[[settings_title]]</span></a>
             <button type="button" class="btn sidebtn" id="kbbtn" aria-label="[[sc_help]]" title="[[sc_help]]"><span
                     class="ic" data-icon="keyboard"></span></button>
         </div>
         <form method="post" action="/logout">
-            <button class="btn wide sidebtn"><span class="ic" data-icon="logout"></span>[[logout]]</button>
+            <button class="btn wide sidebtn" title="[[logout]]"><span class="ic" data-icon="logout"></span><span class="lbl">[[logout]]</span></button>
         </form>
     </aside>
+    <button type="button" class="railtoggle" id="sidetoggle" aria-expanded="true"><span class="ic" data-icon="chevron-left"
+                                                                                       data-size="14"></span></button>
     <div class="scrim" id="scrim" hidden></div>
     <main>
         <div class="readbar" id="readbar">

@@ -21,8 +21,26 @@ aside {
     scrollbar-width: thin;
 }
 
-aside .logo {
+.logorow {
     margin-bottom: 20px;
+}
+
+aside .logo {
+    margin: 0;
+}
+
+.sidegroup,
+.sidehelp {
+    display: contents;
+}
+
+.railtoggle,
+.railbtn {
+    display: none;
+}
+
+.newbtn > .ic {
+    display: none;
 }
 
 .wide {
@@ -115,6 +133,10 @@ a.btn {
     .app {
         grid-template-columns: 220px minmax(0, 1fr);
     }
+
+    .railtoggle {
+        --side-w: 220px;
+    }
 }
 
 @media (max-width: 900px) {
@@ -148,4 +170,180 @@ a.btn {
     .menubtn {
         display: inline-flex;
     }
+}
+
+@media (min-width: 901px) {
+    .railtoggle {
+        position: fixed;
+        z-index: 40;
+        top: 27px;
+        left: calc(var(--side-w, 250px) - 12px);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        border: 2px solid var(--accent);
+        background: var(--panel);
+        color: var(--accent-light);
+        box-shadow: var(--shadow),
+        0 0 0 4px var(--side);
+        transition: left 0.2s ease-out,
+        background var(--ease),
+        color var(--ease);
+    }
+
+    .railtoggle:hover {
+        background: var(--accent);
+        color: #fff;
+    }
+
+    .app.reading .railtoggle {
+        display: none;
+    }
+
+    html[data-side="slim"] .railtoggle {
+        --side-w: 64px;
+    }
+
+    .app {
+        transition: grid-template-columns 0.2s ease-out;
+    }
+
+    html[data-side="slim"] .app {
+        grid-template-columns: 64px minmax(0, 1fr);
+    }
+
+    html[data-side="slim"] aside {
+        padding: 22px 0 14px;
+        align-items: center;
+        gap: 6px;
+    }
+
+    html[data-side="slim"] .logorow {
+        margin-bottom: 10px;
+    }
+
+    html[data-side="slim"] .railtoggle .ic {
+        transform: rotate(180deg);
+    }
+
+    html[data-side="slim"] .logotext,
+    html[data-side="slim"] aside .lbl,
+    html[data-side="slim"] aside .aitag,
+    html[data-side="slim"] .sidehelp,
+    html[data-side="slim"] .sidegroup:not(.pop) {
+        display: none;
+    }
+
+    html[data-side="slim"] .newbtn > .ic {
+        display: inline-flex;
+    }
+
+    html[data-side="slim"] aside .newbtn,
+    html[data-side="slim"] aside .askbtn,
+    html[data-side="slim"] aside .sidebtn,
+    html[data-side="slim"] .railbtn,
+    html[data-side="slim"] .trashlist .cat {
+        width: 42px;
+        height: 42px;
+        padding: 0;
+        margin: 0;
+        flex: none;
+        justify-content: center;
+        border-radius: 12px;
+    }
+
+    html[data-side="slim"] .sidepair {
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    html[data-side="slim"] .sidepair .sidebtn:first-child {
+        flex: none;
+    }
+
+    html[data-side="slim"] aside form {
+        display: contents;
+    }
+
+    html[data-side="slim"] .railbtn {
+        display: inline-flex;
+        position: relative;
+        align-items: center;
+        border: 1px solid transparent;
+        background: none;
+        color: var(--muted);
+    }
+
+    html[data-side="slim"] .railbtn:hover {
+        background: rgba(255, 255, 255, 0.06);
+        color: var(--ink);
+    }
+
+    html[data-side="slim"] .railbtn.open {
+        background: var(--accent-soft);
+        color: var(--ink);
+        border-color: rgba(99, 125, 255, 0.35);
+    }
+
+    html[data-side="slim"] .railbtn.active::after {
+        content: "";
+        position: absolute;
+        top: 7px;
+        right: 7px;
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: var(--accent);
+        box-shadow: 0 0 0 2px var(--side);
+    }
+
+    html[data-side="slim"] .trashlist {
+        overflow: visible;
+    }
+
+    html[data-side="slim"] .trashlist .cat {
+        position: relative;
+    }
+
+    html[data-side="slim"] .trashlist .cat .n {
+        position: absolute;
+        bottom: 3px;
+        right: 3px;
+        font-size: 10px;
+        line-height: 1;
+    }
+
+    html[data-side="slim"] .sidegroup.pop {
+        display: block;
+        position: fixed;
+        left: 72px;
+        top: var(--pop-top, 60px);
+        z-index: 45;
+        width: 260px;
+        max-height: calc(100vh - var(--pop-top, 60px) - 12px);
+        overflow: auto;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        box-shadow: var(--shadow);
+        padding: 4px 10px 10px;
+    }
+
+    html[data-side="slim"] .sidegroup .catlist,
+    html[data-side="slim"] .sidegroup .tagbar {
+        max-height: none !important;
+    }
+
+    html[data-side="slim"] .sidegroup .moretags {
+        display: none;
+    }
+}
+
+.railtoggle:focus-visible,
+.railbtn:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
 }

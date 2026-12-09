@@ -24,6 +24,7 @@ DEFAULT_SETTINGS = {
     "reader_width": 1,
     "sort": "",
     "study_mode": True,
+    "side_collapsed": False,
     "ai_enabled": False,  # the study test switches AI on against a fake model
     "ai_connection": "openrouter",
     "ai_address": "",

@@ -19,6 +19,18 @@ def test_rendered_page_has_no_unfilled_markers_and_one_script_block() -> None:
         )  # the embedded JSON cannot end the script early
 
 
+def test_the_folded_sidebar_comes_from_the_setting_without_a_flash() -> None:
+    from compass.ui.study_page import render_study
+
+    def folded(page: str) -> bool:
+        return bool(re.search(r"<html[^>]*data-side=\"slim\"", page))
+
+    assert not folded(render_index("en"))
+    assert folded(render_index("en", {"side_collapsed": True}))
+    assert folded(render_study("en", {"side_collapsed": True}))
+    assert not folded(render_study("en", {"side_collapsed": False}))
+
+
 def test_home_follows_accept_language(anon: TestClient) -> None:
     with anon as c:
         login_cookie(c)
