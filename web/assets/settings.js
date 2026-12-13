@@ -118,6 +118,15 @@ const aiBlock = segmented(
     (v) => change("ai_block_page", v, (x) => aiBlock.set(x)),
 );
 $("#ctl-ai-block").append(aiBlock.el);
+const noteId = segmented(
+    [
+        [true, tr("ai_on")],
+        [false, tr("ai_off")],
+    ],
+    SETTINGS.show_note_id,
+    (v) => change("show_note_id", v, (x) => noteId.set(x)),
+);
+$("#ctl-note-id").append(noteId.el);
 const related = segmented(
     [
         [true, tr("ai_on")],

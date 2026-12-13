@@ -567,3 +567,25 @@ def test_typos_still_and_with_the_tag_filter(authed: TestClient) -> None:
     add_t(authed, "Indeks", ["sql"])
     add_t(authed, "Indeks kuchenny", ["gotowanie"])
     assert tag_titles(authed, "sql", q="indkes") == ["Indeks"]
+
+
+def test_hash_number_finds_that_note_only_with_the_id_setting_on(
+    authed: TestClient,
+) -> None:
+    target = add(authed, "Alfa", "nic")
+    other = add(authed, "Beta", f"zobacz {target}")  # mentions the number in its text
+    assert authed.put("/api/settings", json={"show_note_id": True}).status_code == 200
+    assert [
+        n["id"] for n in authed.get("/api/notes", params={"q": f"#{target}"}).json()
+    ] == [target]
+    assert [
+        n["id"] for n in authed.get("/api/notes", params={"q": f" #{target} "}).json()
+    ] == [target]
+    assert authed.get("/api/notes", params={"q": "#99999"}).json() == []
+    assert [
+        n["id"] for n in authed.get("/api/notes", params={"q": str(target)}).json()
+    ] == [other]  # plain number: text search
+    authed.put("/api/settings", json={"show_note_id": False})
+    assert [
+        n["id"] for n in authed.get("/api/notes", params={"q": f"#{target}"}).json()
+    ] == [other]

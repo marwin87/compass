@@ -377,6 +377,17 @@ function trashEmptyConfirm() {
     );
 }
 
+// The first line of a note's card: its category (folder icon, capitals) and, with the setting on, its #id.
+function heroEyebrow(note) {
+    return h(
+        "span",
+        {class: "eyebrow"},
+        icon("folder", 15),
+        catName(note.category_id),
+        SETTINGS.show_note_id ? h("span", {class: "nid"}, "#" + note.id) : null,
+    );
+}
+
 // A note in the Trash, read only. Restore puts it back (with its tags, searchable at once); deleting it for good asks once more.
 function trashPanel(note) {
     const root = h("div", {class: "panel", "data-mode": "read"}); // "read" gives the card its dark hero background (white title) in both themes
@@ -422,9 +433,10 @@ function trashPanel(note) {
                             },
                             icon("chevron-left", 18),
                         ),
-                        h("span", {class: "datebadge"}, icon("trash", 15), when),
+                        heroEyebrow(note),
                     ),
                 ),
+                h("div", {class: "when"}, icon("trash", 15), when),
                 h("h2", {}, note.title),
                 h(
                     "div",
@@ -1334,7 +1346,6 @@ function notePanel(note, cb) {
                 mode = "edit";
                 draw();
             };
-            const catBadge = h("span", {class: "badge cat"}, catName(note.category_id));
             root.replaceChildren(
                 h(
                     "div",
@@ -1356,8 +1367,7 @@ function notePanel(note, cb) {
                                 },
                                 icon("chevron-left", 18),
                             ),
-                            h("span", {class: "datebadge"}, icon("calendar", 15), tr("created") + ": " + longDate(note.created_at)),
-                            catBadge,
+                            heroEyebrow(note),
                         ),
                         h(
                             "div",
@@ -1414,6 +1424,7 @@ function notePanel(note, cb) {
                             ),
                         ),
                     ),
+                    h("div", {class: "when"}, icon("calendar", 15), tr("created") + ": " + longDate(note.created_at)),
                     h("h2", {}, hlNodes(note.title, tk)),
                     h(
                         "div",

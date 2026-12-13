@@ -59,6 +59,9 @@ SPEC: dict[str, Setting] = {
     "study_mode": Setting(
         True, _bool
     ),  # the study mode: its sidebar link and page (Appearance; only with AI on)
+    "show_note_id": Setting(
+        True, _bool
+    ),  # the note id (#12) on an open note and on a note in the Trash
     "side_collapsed": Setting(
         False, _bool
     ),  # the sidebar folded to a strip of icons (desktop; the chevron or the [ key)

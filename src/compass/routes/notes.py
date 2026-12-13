@@ -1,3 +1,4 @@
+import re
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Query
@@ -8,6 +9,8 @@ from compass.ai import chunks
 from compass.notes import categories, summaries
 
 router = APIRouter(prefix="/api/notes")
+
+ID_QUERY = re.compile(r"\s*#(\d+)\s*")  # "#123" and nothing else: a jump to that note
 
 
 class NoteIn(BaseModel):
@@ -66,6 +69,11 @@ def search(
     category_id: int | None = None,
     sort: Literal["title_asc", "title_desc", "date_asc", "date_desc"] | None = None,
 ) -> list[notes.Note]:
+    if (jump := ID_QUERY.fullmatch(q)) and settings.current()["show_note_id"] is True:
+        found = notes.get_note(
+            int(jump[1])
+        )  # filters do not apply: the id names one note
+        return [found] if found else []
     return notes.list_notes(q, tag or [], category_id, sort)
 
 

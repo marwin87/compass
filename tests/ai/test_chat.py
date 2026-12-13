@@ -29,6 +29,7 @@ def test_a_question_is_answered_from_the_notes_with_sources(
     authed: TestClient, fake: Fake
 ) -> None:
     setup_ai(authed, fake)
+    authed.put("/api/settings", json={"show_note_id": False})  # the plain prompt
     nid = note(authed, "Kotki", "Kot lubi mleko")
     note(authed, "Psy", "Pies szczeka")
     fake.sse = ["Kot lubi ", "mleko [1]."]
@@ -248,3 +249,24 @@ def test_bulk_delete_needs_a_login() -> None:
 
     c = TestClient(app, follow_redirects=False)
     assert c.post("/api/chats/delete", json={"ids": [1]}).status_code == 401
+
+
+def test_note_ids_reach_the_model_only_with_the_id_switch_on(
+    authed: TestClient, fake: Fake
+) -> None:
+    setup_ai(authed, fake)
+    nid = note(authed, "Kotki", "Kot lubi mleko")
+    other = note(authed, "Psy", "Pies szczeka")
+    fake.sse = ["ok"]
+    authed.put("/api/settings", json={"show_note_id": False})
+    put(authed, new(authed), f"co lubi kot? i #{other}")
+    system, user = fake.requests[-1]["body"]["messages"]
+    assert system["content"] == chat.SYSTEM and "(#" not in user["content"]
+    assert "Psy" not in user["content"]  # off: "#id" is only text
+
+    authed.put("/api/settings", json={"show_note_id": True})
+    put(authed, new(authed), f"co lubi kot? i #{other}")
+    system, user = fake.requests[-1]["body"]["messages"]
+    assert system["content"] == chat.SYSTEM + chat.IDS_HINT
+    assert f"[1] (#{other}) " in user["content"]  # the named note comes first
+    assert f"(#{nid}) " in user["content"]

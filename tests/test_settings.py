@@ -17,6 +17,7 @@ DEFAULTS = {
     "ai_block_page": False,
     "show_related": True,
     "study_mode": True,
+    "show_note_id": True,
     "side_collapsed": False,
     "study_batch": 10,
     "trash_days": 0,
