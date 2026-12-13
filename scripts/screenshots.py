@@ -50,7 +50,7 @@ ROOT = Path(__file__).resolve().parent.parent
 # ===== A. CONFIG (edit) ==================================================================================
 OUT_DIR = ROOT / "docs" / "screenshots"
 # tall enough for the whole side panel (logo to Log out) without scrolling
-VIEWPORT = {"width": 1280, "height": 1200}
+VIEWPORT = {"width": 1280, "height": 1240}
 LOCALE = "en-US"  # the browser language; many apps pick their UI language from it
 COLOR_SCHEME = "dark"  # "dark" | "light"; for apps that follow the OS theme
 PASSWORD = "screenshots"  # the login used below (steps/seed), set through ENV when the app needs one
@@ -327,7 +327,7 @@ class FakeModel(BaseHTTPRequestHandler):
             prompt = messages[-1]["content"]
             numbers = {  # note title -> number of its excerpt
                 m[2]: m[1]
-                for m in re.finditer(r"^\[(\d+)\] (.+)$", prompt, re.MULTILINE)
+                for m in re.finditer(r"^\[(\d+)\] (?:\(#\d+\) )?(.+)$", prompt, re.MULTILINE)
             }
             cite = lambda title: f" [{numbers[title]}]" if title in numbers else ""
             answer = CHAT_ANSWER.format(

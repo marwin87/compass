@@ -1683,6 +1683,7 @@ document.addEventListener("keydown", (e) => {
     }
 });
 fillIcons();
+$("#legendid").hidden = !SETTINGS.show_note_id; // the #id tip only while ids are shown (Settings)
 if (!SETTINGS.study_mode) $("#studylink").remove(); // study mode switched off in Settings (Appearance)
 setAiReady(AI_READY);
 loadTags();
