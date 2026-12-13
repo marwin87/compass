@@ -14,7 +14,7 @@ repos:
         entry: uv run ruff format
         language: system
         types: [ python ]
-        files: ^(src|tests)/
+        files: ^(src|tests)/|^scripts/screenshots\.py$
         stages: [ pre-commit ]
 
       - id: ruff
@@ -22,15 +22,15 @@ repos:
         entry: uv run ruff check --fix
         language: system
         types: [ python ]
-        files: ^(src|tests)/
+        files: ^(src|tests)/|^scripts/screenshots\.py$
         stages: [ pre-commit ]
 
       - id: mypy
         name: mypy
-        entry: uv run mypy src tests
+        entry: uv run mypy src tests scripts/screenshots.py
         language: system
         pass_filenames: false
-        files: ^(src|tests)/
+        files: ^(src|tests)/|^scripts/screenshots\.py$
         stages: [ pre-commit ]
 
       # Exit code 5 means "no tests collected"; tolerated until the first tests exist.

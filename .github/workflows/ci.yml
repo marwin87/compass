@@ -52,7 +52,7 @@ jobs:
         run: uv run ruff format --check .
 
       - name: Type check (mypy)
-        run: uv run mypy src tests
+        run: uv run mypy src tests scripts/screenshots.py
 
   test:
     name: test - pytest and coverage

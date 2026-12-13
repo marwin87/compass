@@ -41,18 +41,21 @@ import zlib
 from datetime import UTC, datetime, timedelta
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from typing import Any, Literal
 
 import httpx2 as httpx
-from playwright.sync_api import Page, expect, sync_playwright
+from playwright.sync_api import Page, ViewportSize, expect, sync_playwright
 
 ROOT = Path(__file__).resolve().parent.parent
 
 # ===== A. CONFIG (edit) ==================================================================================
 OUT_DIR = ROOT / "docs" / "screenshots"
 # tall enough for the whole side panel (logo to Log out) without scrolling
-VIEWPORT = {"width": 1280, "height": 1240}
+VIEWPORT: ViewportSize = {"width": 1280, "height": 1240}
 LOCALE = "en-US"  # the browser language; many apps pick their UI language from it
-COLOR_SCHEME = "dark"  # "dark" | "light"; for apps that follow the OS theme
+COLOR_SCHEME: Literal["dark", "light"] = (
+    "dark"  # "dark" | "light"; for apps that follow the OS theme
+)
 PASSWORD = "screenshots"  # the login used below (steps/seed), set through ENV when the app needs one
 HEALTH_PATH = "/health"  # a URL that answers 200 when the app is up ("/" if there is no health route)
 START_CMD = [  # {port} is replaced with a free port. Any command works (npm run dev -- --port {port}...)
@@ -226,7 +229,7 @@ STUDY = {
     ],
 }
 STUDY_SHOWN = "Który JOIN zwraca wszystkie wiersze z lewej tabeli, a brakujące z prawej jako NULL?"
-STUDY_TRANSLATED = {  # the one question the "Translate" shot shows
+STUDY_TRANSLATED: dict[str, Any] = {  # the one question the "Translate" shot shows
     "question": "Which JOIN returns all rows from the left table, and the missing ones from the right as NULL?",
     "options": ["INNER JOIN", "LEFT JOIN", "FULL OUTER JOIN", "CROSS JOIN"],
     "explanation": "LEFT JOIN does not lose rows from the left side.",
@@ -327,9 +330,14 @@ class FakeModel(BaseHTTPRequestHandler):
             prompt = messages[-1]["content"]
             numbers = {  # note title -> number of its excerpt
                 m[2]: m[1]
-                for m in re.finditer(r"^\[(\d+)\] (?:\(#\d+\) )?(.+)$", prompt, re.MULTILINE)
+                for m in re.finditer(
+                    r"^\[(\d+)\] (?:\(#\d+\) )?(.+)$", prompt, re.MULTILINE
+                )
             }
-            cite = lambda title: f" [{numbers[title]}]" if title in numbers else ""
+
+            def cite(title: str) -> str:
+                return f" [{numbers[title]}]" if title in numbers else ""
+
             answer = CHAT_ANSWER.format(
                 b=cite("B-drzewo od środka (długa notatka)"),
                 i=cite("Indeks w bazie danych"),
@@ -364,10 +372,11 @@ OLD_CHATS = [
 
 def conversations() -> list[dict[str, object]]:
     """Chats in the export format, dated relative to today so the 30-day mark is always visible."""
-    now, out = datetime.now(UTC), []
+    now = datetime.now(UTC)
+    out: list[dict[str, object]] = []
     for title, days, turns in OLD_CHATS:
         last = now - timedelta(days=days)
-        messages = []
+        messages: list[dict[str, object]] = []
         for n in range(turns * 2):
             at = (last - timedelta(minutes=(turns * 2 - n) * 2)).isoformat(
                 timespec="seconds"
