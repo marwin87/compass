@@ -402,6 +402,13 @@ def seed(url: str, stub_port: int) -> None:
     api = httpx.Client(base_url=url)
     assert api.post("/login", data={"password": PASSWORD}).status_code == 303
     demo = json.loads((ROOT / "demo" / "compass-demo.json").read_text("utf-8"))
+    # dates relative to today: the newest demo note is always "yesterday"
+    newest = max(datetime.fromisoformat(n["created_at"]) for n in demo["notes"])
+    shift = datetime.now(UTC) - newest - timedelta(days=1)
+    for note in demo["notes"]:
+        note["created_at"] = (
+            datetime.fromisoformat(note["created_at"]) + shift
+        ).isoformat(timespec="seconds")
     demo["conversations"] = conversations()
     r = api.post("/api/import", json=demo)
     assert r.status_code == 200, r.text

@@ -159,3 +159,32 @@ jobs:
       - name: Remove the container
         if: always()
         run: docker rm -f compass
+
+  pages:
+    name: pages - publish the project page
+    needs: [guard, lint, test, docker]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v5
+
+      - name: Put the page and its media together
+        run: cp -r site _site && cp -r assets _site/assets
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+      - id: deploy
+        uses: actions/deploy-pages@v4

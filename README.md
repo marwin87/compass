@@ -3,6 +3,8 @@
   Compass
 </h1>
 
+**[Project page with a demo video and screenshots](https://marwin87.github.io/compass/)**
+
 **Compass is an AI-powered** personal knowledge base that keeps all your notes in one place. Find anything in seconds with just a few keystrokes, or ask AI questions and get answers grounded in your own notes, with clear references to the sources it used. Each Compass instance is dedicated to a single user.
 
 - **Chat with your notes:** ask in plain language; the answer is written only from your notes and marks each statement with a numbered citation like `[1]`; the numbers match the **Sources** list under the answer, and clicking one opens that note. This is retrieval-augmented generation (RAG), described in [How the AI works](#how-the-ai-works).

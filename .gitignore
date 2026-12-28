@@ -38,3 +38,6 @@ htmlcov/
 
 # Playwright output (traces and screenshots of failed e2e tests)
 test-results/
+
+# Local scratch: page mockups, video frames
+/build/
