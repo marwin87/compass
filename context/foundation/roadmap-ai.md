@@ -54,7 +54,7 @@ Compass finds notes in a fraction of a second, but without an LLM it is a plain 
 | S-07 | import-image       | import notes from an image (photo, screenshot, scan) through the same review flow                      | S-02          | FR-019                           | done    |
 | S-08 | import-text-file   | import notes from a plain text file (.txt, .md) through the same review flow                           | S-02          | — (new, extend the PRD)          | done    |
 | S-09 | summarize-note     | get a summary and the key points of a note, kept with the note, shown above it and included in the backup | F-01       | — (new, extend the PRD)          | done    |
-| S-10 | study-mode         | study my notes as AI multiple-choice questions on a separate page, by category and in titled batches of 10, with progress and a reset | F-01 | FR-020                           | in progress |
+| S-10 | study-mode         | study my notes as AI multiple-choice questions on a separate page, by category and in titled batches of 10, with progress and a reset | F-01 | FR-020                           | done        |
 
 ## Baseline
 
@@ -206,7 +206,7 @@ Foundations below assume these are present and do NOT re-scaffold them.
 - **Blockers:** —
 - **Unknowns:** whether a model reliably returns the JSON array with options and right indexes (answered by a strict parser: a code fence is stripped, a question with duplicate or too few options, bad indexes or all options right is dropped, a non-list reply fails that note only); how long a category with many notes takes in one request (one request per category, notes one after another; parallel calls if it is slow); whether progress should survive regenerating an edited note (no, in v1).
 - **Risk:** medium: questions are model-written and may be wrong, and a wrong 'right option' teaches the mistake (prompt restricted to the note, explanation shown, regeneration available); batches are computed from the order of the cards, so regenerating a note shifts later batches.
-- **Status:** in progress
+- **Status:** done
 
 ## Backlog Handoff
 
@@ -222,7 +222,7 @@ Foundations below assume these are present and do NOT re-scaffold them.
 | S-07       | import-image       | Import notes from an image through the same flow        | done                  | Vision model set in Settings; FR-019 |
 | S-08       | import-text-file   | Import notes from a .txt or .md file                    | done                  | FR still to add to the PRD     |
 | S-09       | summarize-note     | Summarize a note (summary and key points), kept with the note | done            | FR still to add to the PRD     |
-| S-10       | study-mode         | Study notes as AI multiple-choice questions by category and batch, with progress and reset | in progress | FR-020 |
+| S-10       | study-mode         | Study notes as AI multiple-choice questions by category and batch, with progress and reset | done        | FR-020 |
 
 ## Open Roadmap Questions
 
@@ -267,3 +267,4 @@ Foundations below assume these are present and do NOT re-scaffold them.
 - **S-05: Import a PDF** — Done 2026-11-18 → closed in the roadmap directly. A new parser, `src/compass/pdf.py` (`pypdf[image]`, the app's first third-party runtime dependency; the image extra brings Pillow), plus one branch in `importer._blocks`; everything after the blocks is the Word flow. One block per page that has text, no headings invented; lines that repeat on at least 3 pages and half of all pages (running headers, "Page 3 of 9", digits blanked) are dropped. A page with fewer than 40 characters of text is read as a picture: its embedded pictures of at least 200 px are scaled to 2000 px, turned into JPEG and read by the vision model of S-07 (`ai.read_image`, four at a time), and the text becomes the page; pictures on pages that already have text are not read. Refusals before any model call: `not_pdf`, `encrypted` (no crypto extra), `too_large` (extraction stops as soon as the text passes 100 000 characters), `too_many_images` (more than 10 pictures to read), `no_vision` (a pure scan and no vision model), `empty`; a PDF may be 20 MB (`MAX_PDF_BYTES`). Covers FR-014 (PDF and Word) and answers PRD Open Questions 3 and 4. Tested with a fake provider and generated PDFs (text, repeated headers, blank, encrypted, garbage, scans of several sizes, mixed pages); not yet tried on real PDFs with a real model. Known limits: two columns and tables come out as plain lines in pypdf's order; vector drawings and text drawn as shapes are not read (nothing is rendered); pictures on pages that have text are skipped; pypdf is pure Python, so a large PDF is slow; the response waits for all vision calls before the review opens (up to 120 s each); as with every import the user's review is the only check of the extraction. Lesson: check what a library needs before promising a feature (pypdf cannot give a picture without Pillow, which changed the plan from "refuse scans" to "read them"); and keep a parser's output as the shared `Block` type so a new format is a function and one line.
 
 (Entries are added by hand when a slice is finished, format: `- **<ID>: <Outcome>** — Done <YYYY-MM-DD> → `context/changes/<change-id>/`. Lesson: —.`)
+- **S-10: Study mode (AI multiple-choice questions)** — Done 2026-12-28 → closed in the roadmap directly. A separate `/study` page with questions generated from the notes, graded on the server, with progress per category and batch; the source note and "Ask AI" drawer (`context/changes/study-note-drawer/`) is part of it. Lesson: —.

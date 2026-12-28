@@ -1,9 +1,9 @@
 ---
 change_id: study-note-drawer
 title: Study mode drawer — source note and "Ask AI" about a question
-status: implementing
+status: done
 created: 2026-12-07
-updated: 2026-12-07
+updated: 2026-12-28
 ---
 
 Ties the quiz to learning: after a question is checked, a side drawer shows the source note and

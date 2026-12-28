@@ -7,8 +7,8 @@ context_type: brownfield
 product_type: web-app
 target_scale:
   users: small
-  qps: # TODO: target_scale.qps — see Open Questions
-  data_volume: # TODO: target_scale.data_volume — see Open Questions
+  qps: not specified # single user, no target set
+  data_volume: not specified # single user, no target set
 timeline_budget:
   delivery_weeks: 6
   hard_deadline: null
@@ -133,8 +133,8 @@ No access control changes — current model preserved (single user, one password
 
 ## Open Questions
 
-1. **What is the expected query rate (`target_scale.qps`)?** — Not captured during shaping. Owner: user. Block: no.
-2. **What is the expected data volume (`target_scale.data_volume`)?** — Not captured during shaping. Owner: user. Block: no.
+1. **What is the expected query rate (`target_scale.qps`)?** — Not specified: one instance serves one person, no target set. Owner: user. Block: no.
+2. **What is the expected data volume (`target_scale.data_volume`)?** — Not specified: one instance serves one person, no target set. Owner: user. Block: no.
 3. **Should import limit the file size or show an estimated cost before starting?** — Proposed during shaping and not accepted into the requirements; large files may be slow and costly. Owner: user. Block: no.
 4. **Are scanned PDFs (no extractable text) in scope?** — Resolved 2026-11-18: yes, a page without text is read by the vision model (at most 10 such pictures per file).
 5. **Is FR-017 (conversation) deliverable inside the 6-week budget together with FR-010 to FR-016 and FR-018?** — Resolved 2026-11-18: delivered (slice S-06) as the last big slice before the budget was reviewed again for the remaining file formats.

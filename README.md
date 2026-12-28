@@ -13,7 +13,7 @@
 - **A Trash, not a delete button:** a deleted note waits in the Trash (side panel) until you restore it, delete it for good or the Trash empties itself after a set number of days. AI never sees what is in it.
 - **Fast, forgiving search:** results ranked by relevance (exact tag, then title, then body); typos and missing Polish letters are forgiven (`zlozonosc` finds "złożoność"). Typing `#123` alone opens the note with that id (see [Note ids](#note-ids)).
 
-Status: early development (see `context/foundation/roadmap.md` and `context/foundation/roadmap-ai.md`).
+Status: actively developed (see `context/foundation/roadmap.md` and `context/foundation/roadmap-ai.md`).
 
 ## Screenshots
 

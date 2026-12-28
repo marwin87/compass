@@ -294,9 +294,9 @@ None: no schema change, no data migration. Export/import files are unaffected.
 
 #### Manual
 
-- [ ] 1.6 Chip and drawer show the note like the reader; batch position and ticks kept
-- [ ] 1.7 Bottom sheet at 390 px; Esc closes and returns focus; themes and languages checked
-- [ ] 1.8 Trashed note: no chip, no error
+- [x] 1.6 Chip and drawer show the note like the reader; batch position and ticks kept
+- [x] 1.7 Bottom sheet at 390 px; Esc closes and returns focus; themes and languages checked
+- [x] 1.8 Trashed note: no chip, no error
 
 ### Phase 2: "Zapytaj AI" tab (after checking)
 
@@ -309,9 +309,9 @@ None: no schema change, no data migration. Export/import files are unaffected.
 
 #### Manual
 
-- [ ] 2.5 Reply is in the question's language and grounded in the note; honest when the note does not cover it
-- [ ] 2.6 AI off: no AI chip/tab, Note tab works
-- [ ] 2.7 Typing in the input does not pick options; conversation clears on the next question
+- [x] 2.5 Reply is in the question's language and grounded in the note; honest when the note does not cover it
+- [x] 2.6 AI off: no AI chip/tab, Note tab works
+- [x] 2.7 Typing in the input does not pick options; conversation clears on the next question
 
 ### Phase 3: Hint before checking
 
@@ -323,5 +323,5 @@ None: no schema change, no data migration. Export/import files are unaffected.
 
 #### Manual
 
-- [ ] 3.4 Hint guides without naming the option; full explanation available after checking
-- [ ] 3.5 Switching modes keeps the conversation
+- [x] 3.4 Hint guides without naming the option; full explanation available after checking
+- [x] 3.5 Switching modes keeps the conversation

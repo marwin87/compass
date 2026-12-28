@@ -1,9 +1,9 @@
 ---
 change_id: e2e-tests
 title: End-to-end browser tests of the main flows (local only)
-status: implemented
+status: done
 created: 2026-11-18
-updated: 2026-11-18
+updated: 2026-12-28
 roadmap: S-05 (milestone M-02, scope anchor MS-03)
 ---
 

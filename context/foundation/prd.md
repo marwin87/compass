@@ -7,8 +7,8 @@ context_type: greenfield
 product_type: web-app
 target_scale:
   users: small
-  qps: # TODO: target_scale.qps — see Open Questions
-  data_volume: # TODO: target_scale.data_volume — see Open Questions
+  qps: not specified # single user, no target set
+  data_volume: not specified # single user, no target set
 timeline_budget:
   mvp_weeks: 3
   hard_deadline: null
@@ -107,6 +107,6 @@ Single user. The user logs in with one password. No registration, no roles, no s
 
 ## Open Questions
 
-1. **What is the expected query rate (`target_scale.qps`)?** — Not captured during shaping. Owner: user. Block: no.
-2. **What is the expected data volume (`target_scale.data_volume`)?** — Not captured during shaping. Owner: user. Block: no.
+1. **What is the expected query rate (`target_scale.qps`)?** — Not specified: one instance serves one person, no target set. Owner: user. Block: no.
+2. **What is the expected data volume (`target_scale.data_volume`)?** — Not specified: one instance serves one person, no target set. Owner: user. Block: no.
 3. **Which formats should export and import support (FR-009)?** — Left open after the Socratic round ("two formats are too much work for no MVP gain"). Owner: user. By: before FR-009 is scheduled.
