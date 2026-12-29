@@ -137,12 +137,11 @@ const shot = (n, en, pl) => `<button class="shot"><img loading="lazy" data-shot=
 const NOTES = [
  {id:"compass", cat:"start", icon:"compass", tags:["self-hosted","fastapi"], title:["Your notes, ready to answer.","Twoje notatki, gotowe odpowiadać."],
   sum:["What Compass is, in 30 seconds.","Czym jest Compass, w 30 sekund."],
-  body:`<p>${t("Compass is a self-hosted knowledge base for one person. Find a note in a few keystrokes, or ask a question and get an answer grounded in your own notes, with sources.","Compass to baza wiedzy dla jednej osoby, na własnym serwerze. Znajdziesz notatkę w kilku klawiszach albo zadasz pytanie i dostaniesz odpowiedź z własnych notatek, ze źródłami.")}</p>
+  body:`<p>${t("Compass is a self-hosted knowledge base for one person. Type a few letters to find a note, even with a typo, or ask a question and get an answer grounded in your own notes, with sources.","Compass to baza wiedzy dla jednej osoby, na własnym serwerze. Wpiszesz kilka liter i znajdziesz notatkę, nawet z literówką, albo zadasz pytanie i dostaniesz odpowiedź z własnych notatek, ze źródłami.")}</p>
   <div class="cta"><a class="btn primary" href="#demo">▶ ${t("Watch the demo","Zobacz demo")}</a><a class="btn" href="https://github.com/marwin87/compass">GitHub</a></div>`},
  {id:"demo", cat:"demo", icon:"play", tags:["demo"], title:["Ninety seconds with Compass","Compass w dziewięćdziesiąt sekund"],
   sum:["Login, search, chat, study, themes.","Logowanie, szukanie, czat, nauka, motywy."],
-  body:`<video class="player" controls preload="metadata" poster="assets/demo-poster.png" src="assets/compass-demo.mp4"></video>
-  <p><small>${t("The film is silent, with English captions. AI replies in this demo are scripted.","Film jest niemy, z podpisami po angielsku. Odpowiedzi AI w tym demo są przygotowane z góry.")}</small></p>`},
+  body:`<video class="player" controls preload="metadata" poster="assets/demo-poster.png" src="assets/compass-demo.mp4"></video>`},
  {id:"chat", cat:"features", icon:"chat", tags:["rag","ai"], title:["Chat with your notes","Czat z notatkami"],
   sum:["Answers only from your notes, with cited sources.","Odpowiedzi tylko z notatek, ze źródłami."],
   body:`<p>${t("The answer is written <b>only from your notes</b> and marks each statement with a number. The numbers match the sources list, and a click opens that note.","Odpowiedź powstaje <b>tylko z Twoich notatek</b>, a każde zdanie ma numer. Numery odpowiadają liście źródeł, kliknięcie otwiera notatkę.")}</p>${shot("chat","Chat answer with cited sources")}`},
