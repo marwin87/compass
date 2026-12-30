@@ -204,7 +204,7 @@ const modelInputs = MODEL_ROLES.map(([prefix, slot, ph]) => {
     return [prefix, input];
 });
 const showAiConn = (conn) => {
-    $("#row-ai-addr").hidden = conn !== "local";
+    $("#row-ai-addr").hidden = $("#row-ai-think").hidden = conn !== "local";
     for (const [prefix, input] of modelInputs) input.value = SETTINGS[prefix + conn];
 };
 const aiConn = segmented(
@@ -221,6 +221,15 @@ const aiConn = segmented(
 );
 $("#ctl-ai-conn").append(aiConn.el);
 $("#ctl-ai-addr").append(aiAddr);
+const aiThink = segmented(
+    [
+        [true, tr("ai_on")],
+        [false, tr("ai_off")],
+    ],
+    SETTINGS.ai_thinking_local,
+    (v) => change("ai_thinking_local", v, (x) => aiThink.set(x)),
+);
+$("#ctl-ai-think").append(aiThink.el);
 showAiConn(SETTINGS.ai_connection);
 // The chat's index (embeddings): changed notes are added when a question is asked; this builds everything at once on request, because it costs model calls. Maintenance, not an AI job the user waits in front of: it does not block the page (no aiBusy)
 const indexBtn = h("button", {type: "button", class: "btn", onclick: () => buildIndex()}, tr("index_build"));
@@ -301,6 +310,9 @@ async function buildIndex() {
 
 const MISSING_LABELS = {key: tr("ai_missing_key"), address: tr("ai_missing_address"), model: tr("ai_missing_model")};
 
+// the About row: kept as one node, so it follows every change of the AI settings
+const aboutAi = h("dd", {}, "–");
+
 async function loadAiStatus() {
     let d;
     try {
@@ -312,6 +324,11 @@ async function loadAiStatus() {
         return;
     }
     setAiReady(d.enabled && d.configured); // the logo badge follows the switch at once
+    $("#ai-config").hidden = !d.enabled; // while AI is off only its switch is shown
+    const via = d.connection === "local" ? tr("ai_local") : "OpenRouter";
+    aboutAi.textContent = d.enabled
+        ? [tr("ai_on"), via, d.configured ? "" : tr("about_ai_missing")].filter(Boolean).join(" · ")
+        : tr("ai_off");
     $("#row-ai-index").hidden = !(d.enabled && d.configured && d.embeddings);
     if (!$("#row-ai-index").hidden) loadIndexStatus();
     const where = tr(d.leaves_machine ? "ai_leaves" : "ai_stays");
@@ -360,6 +377,7 @@ async function loadAbout() {
             "dl",
             {class: "dl"},
             row("about_version", d.version),
+            h("div", {}, h("dt", {}, tr("about_ai")), aboutAi),
             row("about_notes", d.notes),
             row("about_categories", d.categories),
             row("about_tags", d.tags),

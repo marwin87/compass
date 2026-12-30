@@ -41,7 +41,7 @@ import zlib
 from datetime import UTC, datetime, timedelta
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from typing import Any, Literal
+from typing import Literal
 
 import httpx2 as httpx
 from playwright.sync_api import Page, ViewportSize, expect, sync_playwright
@@ -49,7 +49,7 @@ from playwright.sync_api import Page, ViewportSize, expect, sync_playwright
 ROOT = Path(__file__).resolve().parent.parent
 
 # ===== A. CONFIG (edit) ==================================================================================
-OUT_DIR = ROOT / "docs" / "screenshots"
+OUT_DIR = ROOT / "assets"
 # tall enough for the whole side panel (logo to Log out) without scrolling
 VIEWPORT: ViewportSize = {"width": 1280, "height": 1240}
 LOCALE = "en-US"  # the browser language; many apps pick their UI language from it
@@ -82,160 +82,163 @@ def env(data_dir: str) -> dict[str, str]:
 
 # ===== (optional) stub of an external service the app calls; here an OpenAI-compatible model ==========
 SUMMARY = (
-    "## Podsumowanie\n\nB-drzewo to płytka, zrównoważona struktura, dzięki której baza znajduje wiersze "
-    "bez przeglądania całej tabeli. Indeks przyspiesza odczyty kosztem zapisów i miejsca, a `EXPLAIN` "
-    "pokazuje, czy zapytanie z niego korzysta.\n\n## Najważniejsze punkty\n\n"
-    "- Nawet miliard wierszy to zwykle 3–4 poziomy drzewa.\n"
-    "- Węzeł, który się przepełni, dzieli się na dwa, a środkowy klucz idzie wyżej.\n"
-    "- W indeksie złożonym kolejność kolumn ma znaczenie.\n"
-    "- Funkcja na kolumnie w `WHERE` wyłącza zwykły indeks.\n"
+    "## Summary\n\nA B-tree is a shallow, balanced structure that lets a database find rows without "
+    "scanning the whole table. An index makes reads faster at the price of writes and space, and "
+    "`EXPLAIN` shows whether a query uses it.\n\n## Key points\n\n"
+    "- Even a billion rows is usually 3 to 4 levels of the tree.\n"
+    "- A full node splits in two and the middle key moves up.\n"
+    "- In a composite index the order of the columns matters.\n"
+    "- A function on a column in `WHERE` disables a plain index.\n"
 )
 TRANSLATION = (
-    "## Week 1–2\n\n- Mon: upper body\n- Wed: lower body\n- Fri: cardio, 30 min\n\n"
-    "## Week 3–4\n\nThe same, but +1 set in every exercise and a 60-minute walk on Sunday.\n\n"
-    "> [!NOTE]\n> The most important thing is not to skip more than 2 days in a row.\n"
+    "## Tydzień 1 i 2\n\n- Pon: góra ciała\n- Śr: dół ciała\n- Pt: cardio, 30 min\n\n"
+    "## Tydzień 3 i 4\n\nTo samo, plus jedna seria w każdym ćwiczeniu i 60 minut spaceru w niedzielę.\n\n"
+    "> [!NOTE]\n> Najważniejsze jest nie opuścić więcej niż 2 dni z rzędu.\n"
 )
+# the file the "Load Data" shot sends, and the notes the stub "writes" from it
+IMPORT_FILE = (
+    "Team notes. Deploy on Tuesdays after 10. Rotate the API keys every 90 days."
+)
+IMPORTED = [
+    {
+        "title": "Deployment day",
+        "body": "## When\n\nDeploy on **Tuesdays after 10**.",
+        "category": "Programming",
+        "tags": ["devops", "tips"],
+    },
+    {
+        "title": "API key rotation",
+        "body": "Rotate the API keys **every 90 days**.",
+        "category": "Programming",
+        "tags": ["security", "api"],
+    },
+]
 
 
 # Study mode: the questions the stub "writes" for a note (by its title); (question, options, right indexes, why)
 STUDY = {
-    "B-drzewo od środka (długa notatka)": [
+    "B-trees from the inside (a long note)": [
         (
-            "Ile poziomów ma zwykle B-drzewo, nawet przy miliardzie wierszy?",
-            ["3–4", "około 100", "tyle, ile wierszy", "dokładnie 10"],
+            "How many levels does a B-tree usually have, even with a billion rows?",
+            ["3 to 4", "about 100", "as many as rows", "exactly 10"],
             [0],
-            "Drzewo jest płytkie, więc szukanie robi tylko kilka kroków.",
+            "The tree is shallow, so a search takes only a few steps.",
         ),
         (
-            "Co się dzieje z węzłem B-drzewa, który się przepełni?",
+            "What happens to a B-tree node that overflows?",
             [
-                "Dzieli się na dwa, a środkowy klucz idzie wyżej",
-                "Jest usuwany",
-                "Cała tabela jest przebudowywana",
+                "It splits in two and the middle key moves up",
+                "It is deleted",
+                "The whole table is rebuilt",
             ],
             [0],
-            "Podział węzła utrzymuje drzewo zrównoważone.",
+            "Splitting keeps the tree balanced.",
         ),
     ],
-    "Indeks w bazie danych": [
+    "Database index": [
         (
-            "Który typ indeksu obsługuje tylko porównania równościowe?",
-            ["B-tree", "Hash", "Indeks złożony"],
+            "Which index type supports only equality comparisons?",
+            ["B-tree", "Hash", "Composite index"],
             [1],
-            "Hash nie zachowuje kolejności, więc nie nadaje się do zakresów.",
+            "A hash keeps no order, so it cannot serve ranges.",
         ),
         (
-            "Czym płacimy za dodatkowe indeksy?",
-            [
-                "Wolniejszymi odczytami",
-                "Wolniejszymi INSERT i UPDATE oraz większym miejscem",
-                "Utratą danych",
-            ],
+            "What do extra indexes cost?",
+            ["Slower reads", "Slower INSERT and UPDATE, and more space", "Lost data"],
             [1],
-            "Każdy indeks trzeba zaktualizować przy zapisie.",
+            "Every index must be updated on a write.",
         ),
     ],
-    "SQL: JOIN w pigułce": [
+    "SQL joins in a nutshell": [
         (
-            "Który JOIN zwraca wszystkie wiersze z lewej tabeli, a brakujące z prawej jako NULL?",
+            "Which JOIN returns all rows from the left table, with NULL where the right has no match?",
             ["INNER JOIN", "LEFT JOIN", "FULL OUTER JOIN", "CROSS JOIN"],
             [1],
-            "LEFT JOIN nie gubi wierszy z lewej strony.",
+            "LEFT JOIN does not lose rows from the left side.",
         ),
         (
-            "Który JOIN zwraca tylko pasujące wiersze z obu tabel?",
+            "Which JOIN returns only the matching rows of both tables?",
             ["INNER JOIN", "LEFT JOIN", "FULL OUTER JOIN"],
             [0],
-            "INNER JOIN odrzuca wiersze bez pary.",
+            "INNER JOIN drops rows without a partner.",
         ),
     ],
-    "Transakcje i ACID": [
+    "Transactions and ACID": [
         (
-            "Co oznacza litera A w skrócie ACID?",
-            ["Atomicity: całość albo nic", "Availability", "Authorization"],
+            "What does the A in ACID stand for?",
+            ["Atomicity: all or nothing", "Availability", "Authorization"],
             [0],
-            "Transakcja wykonuje się w całości albo wcale.",
+            "A transaction happens as a whole or not at all.",
         ),
         (
-            "Które poziomy izolacji wymienia notatka?",
+            "Which isolation levels does the note list?",
             ["READ COMMITTED", "REPEATABLE READ", "SERIALIZABLE", "READ NOTHING"],
             [0, 1, 2],
-            "Trzy pierwsze to standardowe poziomy izolacji.",
+            "The first three are standard isolation levels.",
         ),
     ],
-    "Normalizacja (1NF–3NF)": [
+    "Normalization (1NF to 3NF)": [
         (
-            "Czego wymaga pierwsza postać normalna (1NF)?",
+            "What does the first normal form require?",
             [
-                "Wartości atomowych",
-                "Braku zależności przechodnich",
-                "Braku zależności od części klucza",
+                "Atomic values",
+                "No transitive dependencies",
+                "No dependency on part of a key",
             ],
             [0],
-            "1NF: wartości atomowe, 2NF: brak zależności od części klucza.",
+            "1NF: atomic values.",
         ),
         (
-            "Czy denormalizacja bywa uzasadniona?",
-            ["Nigdy", "Tak, jako świadomy wybór dla wydajności"],
+            "Is denormalization ever justified?",
+            ["Never", "Yes, as a deliberate choice for speed"],
             [1],
-            "Kosztem redundancji kupujemy szybsze odczyty.",
+            "Redundancy buys faster reads.",
         ),
     ],
-    "Szybkie notatki o SQL": [
+    "Quick SQL notes": [
         (
-            "Co pokazuje EXPLAIN?",
-            ["Plan zapytania", "Historię zmian tabeli", "Rozmiar bazy"],
+            "What does EXPLAIN show?",
+            ["The query plan", "The history of a table", "The size of the database"],
             [0],
-            "Plan mówi, czy zapytanie używa indeksu.",
+            "The plan says whether an index is used.",
         ),
         (
-            "Czy LIMIT bez ORDER BY daje przewidywalne wiersze?",
-            ["Tak", "Nie, wiersze są przypadkowe"],
+            "Does LIMIT without ORDER BY give predictable rows?",
+            ["Yes", "No, the rows are arbitrary"],
             [1],
-            "Bez ORDER BY kolejność nie jest gwarantowana.",
+            "Without ORDER BY the order is not guaranteed.",
         ),
     ],
-    "Wyszukiwanie binarne": [
+    "Binary search": [
         (
-            "Jaka jest złożoność wyszukiwania binarnego?",
-            ["O(n)", "O(log n)", "O(n²)"],
+            "What is the complexity of binary search?",
+            ["O(n)", "O(log n)", "O(n^2)"],
             [1],
-            "Zakres dzieli się na pół w każdym kroku.",
+            "The range halves at every step.",
         ),
         (
-            "Czego wymaga wyszukiwanie binarne?",
-            [
-                "Posortowanej tablicy",
-                "Tablicy haszującej",
-                "Unikalnych kluczy tekstowych",
-            ],
+            "What does binary search require?",
+            ["A sorted array", "A hash table", "Unique text keys"],
             [0],
-            "Bez porządku nie wiadomo, w którą połowę iść.",
+            "Without order you cannot pick a half.",
         ),
     ],
-    "Złożoność obliczeniowa (Big O)": [
+    "Big O complexity": [
         (
-            "Którą złożoność ma pętla w pętli?",
-            ["O(n)", "O(n log n)", "O(n²)"],
+            "What is the complexity of a loop inside a loop?",
+            ["O(n)", "O(n log n)", "O(n^2)"],
             [2],
-            "Dwie zagnieżdżone pętle po n elementach.",
+            "Two nested loops over n items.",
         ),
         (
-            "Dla jakiego przypadku zwykle podaje się Big O?",
-            ["Najlepszego", "Najgorszego", "Losowego"],
+            "Which case does Big O usually describe?",
+            ["Best", "Worst", "Random"],
             [1],
-            "Opisuje wzrost czasu lub pamięci w najgorszym przypadku.",
+            "It describes growth in the worst case.",
         ),
     ],
 }
-STUDY_SHOWN = "Który JOIN zwraca wszystkie wiersze z lewej tabeli, a brakujące z prawej jako NULL?"
-STUDY_TRANSLATED: dict[str, Any] = {  # the one question the "Translate" shot shows
-    "question": "Which JOIN returns all rows from the left table, and the missing ones from the right as NULL?",
-    "options": ["INNER JOIN", "LEFT JOIN", "FULL OUTER JOIN", "CROSS JOIN"],
-    "explanation": "LEFT JOIN does not lose rows from the left side.",
-}
-
-
+STUDY_SHOWN = "Which JOIN returns all rows from the left table, with NULL where the right has no match?"
 STUDY_HINT = (
     "Think about what happens to the rows of the left table that have no partner on the right. "
     "Your note lists three joins and says what each one keeps: which of them keeps every row of the left table?"
@@ -252,10 +255,10 @@ def study_cards(title: str) -> str:
     categories only show their counts)."""
     cards = STUDY.get(title) or [
         (
-            f"Czego dotyczy notatka „{title}”?",
-            [title, "Przepis kulinarny", "Plan podróży"],
+            f"What is the note “{title}” about?",
+            [title, "A cooking recipe", "A travel plan"],
             [0],
-            "Tytuł notatki mówi, o czym jest.",
+            "The title of the note says what it is about.",
         )
     ]
     return json.dumps(
@@ -266,10 +269,10 @@ def study_cards(title: str) -> str:
     )
 
 
-CHAT_QUESTION = "Dlaczego funkcja w WHERE wyłącza indeks?"
+CHAT_QUESTION = "Why does a function in WHERE disable an index?"
 CHAT_ANSWER = (
-    "Funkcja na kolumnie w `WHERE` wyłącza zwykły indeks, więc baza czyta całą tabelę zamiast iść po "
-    "drzewie{b}. Zostaw kolumnę „gołą” albo załóż indeks na samym wyrażeniu{i}."
+    "A function on a column in `WHERE` disables a plain index, so the database reads the whole table "
+    "instead of walking the tree{b}. Leave the column bare, or index the expression itself{i}."
 )
 
 
@@ -317,13 +320,6 @@ class FakeModel(BaseHTTPRequestHandler):
             return self._reply(
                 STUDY_HINT if "not answered it yet" in system else STUDY_WHY
             )
-        if system.startswith("Translate the study question"):
-            asked = json.loads(messages[-1]["content"])
-            same = asked["question"] == STUDY_SHOWN
-            # the server shuffles the options, so the translation keeps the order it was asked in (the
-            # JOIN names are the same in both languages)
-            done = {**STUDY_TRANSLATED, "options": asked["options"]}
-            return self._reply(json.dumps(done if same else asked))
         if system.startswith(
             "You are a friendly assistant"
         ):  # the chat: cite the excerpts it was given
@@ -339,8 +335,8 @@ class FakeModel(BaseHTTPRequestHandler):
                 return f" [{numbers[title]}]" if title in numbers else ""
 
             answer = CHAT_ANSWER.format(
-                b=cite("B-drzewo od środka (długa notatka)"),
-                i=cite("Indeks w bazie danych"),
+                b=cite("B-trees from the inside (a long note)"),
+                i=cite("Database index"),
             )
             events = [
                 {"choices": [{"delta": {"content": word + " "}}]}
@@ -351,6 +347,12 @@ class FakeModel(BaseHTTPRequestHandler):
                 + "data: [DONE]\n\n"
             )
             return self._send(body.encode(), "text/event-stream")
+        if system.startswith("You turn a part"):  # Load Data: notes from a file
+            event = {"choices": [{"delta": {"content": json.dumps(IMPORTED)}}]}
+            body = f"data: {json.dumps(event)}\n\ndata: [DONE]\n\n"
+            return self._send(body.encode(), "text/event-stream")
+        if system.startswith("You receive a SOURCE"):  # Load Data: nothing missing
+            return self._reply("[]")
         text = SUMMARY if system.startswith("Summarize") else TRANSLATION
         self._send(json.dumps({"choices": [{"message": {"content": text}}]}).encode())
 
@@ -360,13 +362,13 @@ class FakeModel(BaseHTTPRequestHandler):
 
 # Saved conversations for the "manage conversations" shot: (title, days since the last message, questions asked)
 OLD_CHATS = [
-    ("Plan treningowy: co z regeneracją?", 2, 3),
-    ("Indeksy w SQLite", 6, 2),
-    ("Cheatsheet Git: cofanie zmian", 15, 4),
-    ("Przepis na focaccię", 41, 2),
-    ("Budżet domowy na 2026", 58, 5),
-    ("Notatki ze spotkania z zespołem", 95, 3),
-    ("Podróż do Lizbony: plan dni", 140, 6),
+    ("Training plan: what about recovery?", 2, 3),
+    ("Indexes in SQLite", 6, 2),
+    ("Git cheatsheet: undoing changes", 15, 4),
+    ("A recipe for focaccia", 41, 2),
+    ("Home budget for 2026", 58, 5),
+    ("Notes from the team meeting", 95, 3),
+    ("Trip to Lisbon: day by day", 140, 6),
 ]
 
 
@@ -382,7 +384,11 @@ def conversations() -> list[dict[str, object]]:
                 timespec="seconds"
             )
             role = "user" if n % 2 == 0 else "assistant"
-            text = "Pytanie o notatki." if role == "user" else "Odpowiedź z notatek."
+            text = (
+                "A question about the notes."
+                if role == "user"
+                else "An answer from the notes."
+            )
             messages.append(
                 {"role": role, "text": text, "created_at": at, "sources": []}
             )
@@ -432,13 +438,13 @@ def study(api: httpx.Client) -> None:
     """Study mode: questions for two categories (the rest stay without, so the page says so) and a few
     right answers, so the progress bars have something to show."""
     ids = {c["name"]: c["id"] for c in api.get("/api/categories").json()}
-    for name in ("Bazy danych", "Algorytmy", "Nauka", "Programming", "Zdrowie"):
+    for name in ("Databases", "Algorithms", "Learning", "Programming", "Health"):
         r = api.post("/api/study/generate", params={"category": ids[name]})
         assert r.status_code == 200 and r.json()["failed"] == 0, r.text
     right = {  # question -> the texts of its right options
         q: [o[i] for i in c] for cards in STUDY.values() for q, o, c, _ in cards
     }
-    for name, answered in (("Bazy danych", 6), ("Algorytmy", 4)):
+    for name, answered in (("Databases", 6), ("Algorithms", 4)):
         for card in api.get(f"/api/study/{ids[name]}/batches/0").json()[:answered]:
             choice = [
                 k
@@ -449,6 +455,19 @@ def study(api: httpx.Client) -> None:
                 f"/api/study/cards/{card['id']}/answer", json={"choice": choice}
             )
             assert r.status_code == 200 and r.json()["correct"], r.text
+
+
+def load_file(page: Page) -> None:
+    """Sends a text file to Load Data and waits for the proposed notes."""
+    page.locator("#wordfile").set_input_files(
+        files={
+            "name": "team-notes.txt",
+            "mimeType": "text/plain",
+            "buffer": IMPORT_FILE.encode(),
+        }
+    )
+    expect(page.locator("#wordreview")).to_contain_text("Select all")
+    expect(page.locator("#wordreview .wnote")).to_have_count(len(IMPORTED))
 
 
 # ===== C. steps (edit): the screenshots ====================================================================
@@ -468,14 +487,14 @@ def steps(page: Page, url: str) -> None:
     detail = page.locator("#detail")
 
     # AI (top priority): summary, then translation of a Polish note
-    open_note(page, "B-drzewo od środka (długa notatka)")
+    open_note(page, "B-trees from the inside (a long note)")
     detail.get_by_role("button", name="Summarize", exact=True).click()
-    expect(detail.get_by_role("heading", name="Najważniejsze punkty")).to_be_visible()
+    expect(detail.get_by_role("heading", name="Key points")).to_be_visible()
     shot(page, "ai-summary")
 
-    open_note(page, "Plan treningowy na 4 tygodnie")
-    detail.get_by_role("button", name="Translate PL→EN").click()
-    expect(detail.get_by_role("heading", name="Week 1–2")).to_be_visible()
+    open_note(page, "4-week training plan")
+    detail.get_by_role("button", name="Translate EN→PL").click()
+    expect(detail.get_by_role("heading", name="Tydzień 1 i 2")).to_be_visible()
     shot(page, "ai-translate")
 
     # chat with the notes: a question, a streamed answer with sources
@@ -500,23 +519,23 @@ def steps(page: Page, url: str) -> None:
     page.keyboard.press("Escape")
 
     # related notes: under an open note, from the vectors the index already holds (no model call)
-    open_note(page, "Szybkie notatki o SQL")
+    open_note(page, "Quick SQL notes")
     expect(detail.get_by_text("Related notes", exact=True)).to_be_visible()
     shot(page, "related-notes")
 
     # list with the side panel, then typo-tolerant search
-    open_note(page, "Cheatsheet: Git i Docker")
+    open_note(page, "Cheatsheet: Git and Docker")
     shot(page, "list")
-    with page.expect_response(lambda r: "q=indkes" in r.url):
-        page.get_by_placeholder("Search…").fill("indkes")
+    with page.expect_response(lambda r: "q=indxe" in r.url):
+        page.get_by_placeholder("Search…").fill("indxe")
     expect(page.locator("#results").get_by_role("button").first).to_contain_text(
-        "B-drzewo"
+        "index"
     )
     shot(page, "search")
     page.get_by_placeholder("Search…").fill("")
 
     # editor
-    open_note(page, "Cheatsheet: Git i Docker")
+    open_note(page, "Cheatsheet: Git and Docker")
     detail.get_by_role("button", name="Edit", exact=True).click()
     page.get_by_placeholder("Title").wait_for()
     shot(page, "editor")
@@ -527,7 +546,7 @@ def steps(page: Page, url: str) -> None:
     expect(page.get_by_text("Mastered: 6 of 12")).to_be_visible()
     shot(page, "study-overview")
     page.locator("#studynav").get_by_role(
-        "button", name=re.compile("Bazy danych")
+        "button", name=re.compile("Databases")
     ).click()
     # the batch is partly answered, so Start became Continue: the shot wants every question
     page.get_by_role("button", name="More actions").first.click()
@@ -539,8 +558,6 @@ def steps(page: Page, url: str) -> None:
             break
         skip.click()
     expect(page.get_by_text(STUDY_SHOWN)).to_be_visible()
-    page.get_by_role("button", name="Translate PL→EN").click()
-    expect(page.get_by_text(STUDY_TRANSLATED["question"])).to_be_visible()
     # a hint before checking: the drawer opens with the AI tab only
     page.get_by_role("button", name="AI hint").click()
     drawer = page.get_by_label("Help panel for the question")
@@ -551,11 +568,13 @@ def steps(page: Page, url: str) -> None:
     expect(drawer).to_be_hidden()
     page.get_by_label("LEFT JOIN").check()  # the label also holds the key letter
     page.get_by_role("button", name="Check").click()
-    expect(page.get_by_text(STUDY_TRANSLATED["explanation"])).to_be_visible()
+    expect(
+        page.get_by_text("LEFT JOIN does not lose rows from the left side.")
+    ).to_be_visible()
     shot(page, "study-question")
     # after checking: the note beside the question, then a talk about it
-    page.get_by_role("button", name="Note: SQL: JOIN w pigułce").click()
-    expect(drawer.get_by_text("LEFT JOIN — wszystkie z lewej")).to_be_visible()
+    page.get_by_role("button", name="Note: SQL joins in a nutshell").click()
+    expect(drawer.get_by_text("LEFT JOIN: every row from the left")).to_be_visible()
     shot(page, "study-note")
     drawer.get_by_role("tab", name="Ask AI").click()
     drawer.get_by_label("Ask about this question…").fill("Why is this answer right?")
@@ -567,15 +586,20 @@ def steps(page: Page, url: str) -> None:
     page.goto("/settings")
     page.get_by_role("heading", name="Settings", level=1).wait_for()
     shot(page, "settings")
+    page.goto("/settings#load")
+    load_file(page)
+    page.locator("#load").scroll_into_view_if_needed()
+    shot(page, "ai-import")
     page.goto("/settings#ai")
+    page.reload()
     expect(page.locator("#ai-status")).not_to_be_empty()
     page.locator("#ai").scroll_into_view_if_needed()
     shot(page, "ai-settings")
 
     # the Trash: deleted notes wait there until they are restored or deleted for good
     for title in (
-        "Zakupy na weekend",
-        "Pomysł: wspólna lista zakupów",
+        "Weekend shopping",
+        "Idea: a shared shopping list",
         "Packing list (weekend)",
     ):
         found = page.request.get("/api/notes", params={"q": title}).json()
@@ -597,6 +621,7 @@ def free_port() -> int:
 
 
 def shot(page: Page, name: str) -> None:
+    """One file per screen, used by both the README and the project page."""
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     page.screenshot(path=OUT_DIR / f"{name}.png")
     print("saved", name)

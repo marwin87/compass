@@ -32,10 +32,10 @@ def test_the_demo_file_imports_and_searches_well(authed: TestClient) -> None:
     def titles(q: str) -> list[str]:
         return [n["title"] for n in authed.get("/api/notes", params={"q": q}).json()]
 
-    assert titles("zlozonosc")[0].startswith("Złożoność")
-    assert titles("indkes")[0] == "Indeks w bazie danych"
+    assert titles("complxity")[0] == "Big O complexity"
+    assert titles("indxe")[0] == "Database index"
     assert (
-        titles("sql")[0] != "Szybkie notatki o SQL"
+        titles("sql")[0] != "Quick SQL notes"
     )  # notes tagged sql come before a title-only hit
 
 

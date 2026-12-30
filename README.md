@@ -20,29 +20,29 @@ Status: actively developed (see `context/foundation/roadmap.md` and `context/fou
 <table>
   <tr>
     <td align="center" valign="top" width="33%">
-      <a href="docs/screenshots/ai-chat.png"><img src="docs/screenshots/ai-chat.png" alt="Chat with notes: an answer with cited sources" width="100%"></a><br>
+      <a href="assets/ai-chat.png"><img src="assets/ai-chat.png" alt="Chat with notes: an answer with cited sources" width="100%"></a><br>
       <sub><b>Chat: answers from your notes, with sources</b></sub>
     </td>
     <td align="center" valign="top" width="33%">
-      <a href="docs/screenshots/ai-chat-manage.png"><img src="docs/screenshots/ai-chat-manage.png" alt="Managing saved conversations" width="100%"></a><br>
+      <a href="assets/ai-chat-manage.png"><img src="assets/ai-chat-manage.png" alt="Managing saved conversations" width="100%"></a><br>
       <sub><b>Manage conversations: select many, delete at once</b></sub>
     </td>
     <td align="center" valign="top" width="33%">
-      <a href="docs/screenshots/list.png"><img src="docs/screenshots/list.png" alt="Note list, side panel and reader" width="100%"></a><br>
+      <a href="assets/list.png"><img src="assets/list.png" alt="Note list, side panel and reader" width="100%"></a><br>
       <sub><b>Notes: categories, tags, list and reader</b></sub>
     </td>
   </tr>
   <tr>
     <td align="center" valign="top" width="33%">
-      <a href="docs/screenshots/related-notes.png"><img src="docs/screenshots/related-notes.png" alt="Related notes under an open note" width="100%"></a><br>
+      <a href="assets/related-notes.png"><img src="assets/related-notes.png" alt="Related notes under an open note" width="100%"></a><br>
       <sub><b>Related notes: the closest two, the rest on request</b></sub>
     </td>
     <td align="center" valign="top" width="33%">
-      <a href="docs/screenshots/trash.png"><img src="docs/screenshots/trash.png" alt="The Trash with a deleted note" width="100%"></a><br>
+      <a href="assets/trash.png"><img src="assets/trash.png" alt="The Trash with a deleted note" width="100%"></a><br>
       <sub><b>Trash: restore a note or delete it for good</b></sub>
     </td>
     <td align="center" valign="top" width="33%">
-      <a href="docs/screenshots/ai-summary.png"><img src="docs/screenshots/ai-summary.png" alt="AI summary of a long note" width="100%"></a><br>
+      <a href="assets/ai-summary.png"><img src="assets/ai-summary.png" alt="AI summary of a long note" width="100%"></a><br>
       <sub><b>AI summary above the note</b></sub>
     </td>
   </tr>
@@ -51,12 +51,12 @@ Status: actively developed (see `context/foundation/roadmap.md` and `context/fou
 <table>
   <tr>
     <td align="center" valign="top" width="50%">
-      <a href="docs/screenshots/study-overview.png"><img src="docs/screenshots/study-overview.png" alt="Study mode: categories with progress and whether the questions are up to date" width="100%"></a><br>
+      <a href="assets/study-overview.png"><img src="assets/study-overview.png" alt="Study mode: categories with progress and whether the questions are up to date" width="100%"></a><br>
       <sub><b>Study mode: categories, progress, up-to-date or not</b></sub>
     </td>
     <td align="center" valign="top" width="50%">
-      <a href="docs/screenshots/study-question.png"><img src="docs/screenshots/study-question.png" alt="Study mode: a translated multiple-choice question, answered, with the explanation" width="100%"></a><br>
-      <sub><b>A question, translated, checked, with the explanation</b></sub>
+      <a href="assets/study-question.png"><img src="assets/study-question.png" alt="Study mode: an answered multiple-choice question with the explanation" width="100%"></a><br>
+      <sub><b>A question, checked, with the explanation</b></sub>
     </td>
   </tr>
 </table>
@@ -64,16 +64,29 @@ Status: actively developed (see `context/foundation/roadmap.md` and `context/fou
 <table>
   <tr>
     <td align="center" valign="top" width="33%">
-      <a href="docs/screenshots/study-hint.png"><img src="docs/screenshots/study-hint.png" alt="Study mode: an AI hint before checking, which guides without naming the answer" width="100%"></a><br>
+      <a href="assets/study-hint.png"><img src="assets/study-hint.png" alt="Study mode: an AI hint before checking, which guides without naming the answer" width="100%"></a><br>
       <sub><b>AI hint before you answer: it guides, it does not tell</b></sub>
     </td>
     <td align="center" valign="top" width="33%">
-      <a href="docs/screenshots/study-note.png"><img src="docs/screenshots/study-note.png" alt="Study mode: the source note opened in a drawer beside the question" width="100%"></a><br>
+      <a href="assets/study-note.png"><img src="assets/study-note.png" alt="Study mode: the source note opened in a drawer beside the question" width="100%"></a><br>
       <sub><b>The source note beside the question, nothing lost</b></sub>
     </td>
     <td align="center" valign="top" width="33%">
-      <a href="docs/screenshots/study-ask-ai.png"><img src="docs/screenshots/study-ask-ai.png" alt="Study mode: asking the AI why an answer is right, in the same conversation as the hint" width="100%"></a><br>
+      <a href="assets/study-ask-ai.png"><img src="assets/study-ask-ai.png" alt="Study mode: asking the AI why an answer is right, in the same conversation as the hint" width="100%"></a><br>
       <sub><b>Ask the AI about a question, grounded in your note</b></sub>
+    </td>
+  </tr>
+</table>
+
+<table>
+  <tr>
+    <td align="center" valign="top" width="50%">
+      <a href="assets/ai-import.png"><img src="assets/ai-import.png" alt="Load Data: notes proposed by AI from a file" width="100%"></a><br>
+      <sub><b>Load a file: AI proposes notes, you choose what to save</b></sub>
+    </td>
+    <td align="center" valign="top" width="50%">
+      <a href="assets/ai-settings.png"><img src="assets/ai-settings.png" alt="AI settings with a local model" width="100%"></a><br>
+      <sub><b>A cloud model or a local one: your choice</b></sub>
     </td>
   </tr>
 </table>
@@ -84,31 +97,27 @@ Status: actively developed (see `context/foundation/roadmap.md` and `context/fou
 <table>
   <tr>
     <td align="center" valign="top" width="50%">
-      <a href="docs/screenshots/ai-translate.png"><img src="docs/screenshots/ai-translate.png" alt="AI translation preview" width="100%"></a><br>
+      <a href="assets/ai-translate.png"><img src="assets/ai-translate.png" alt="AI translation preview" width="100%"></a><br>
       <sub><b>AI translation PL↔EN</b></sub>
     </td>
     <td align="center" valign="top" width="50%">
-      <a href="docs/screenshots/search.png"><img src="docs/screenshots/search.png" alt="Search forgiving a typo" width="100%"></a><br>
+      <a href="assets/search.png"><img src="assets/search.png" alt="Search forgiving a typo" width="100%"></a><br>
       <sub><b>Search forgives typos</b></sub>
     </td>
   </tr>
   <tr>
     <td align="center" valign="top" width="50%">
-      <a href="docs/screenshots/editor.png"><img src="docs/screenshots/editor.png" alt="Note editor" width="100%"></a><br>
+      <a href="assets/editor.png"><img src="assets/editor.png" alt="Note editor" width="100%"></a><br>
       <sub><b>Markdown editor with preview</b></sub>
     </td>
     <td align="center" valign="top" width="50%">
-      <a href="docs/screenshots/settings.png"><img src="docs/screenshots/settings.png" alt="Settings" width="100%"></a><br>
+      <a href="assets/settings.png"><img src="assets/settings.png" alt="Settings" width="100%"></a><br>
       <sub><b>Settings</b></sub>
     </td>
   </tr>
   <tr>
     <td align="center" valign="top" width="50%">
-      <a href="docs/screenshots/ai-settings.png"><img src="docs/screenshots/ai-settings.png" alt="Settings: AI features" width="100%"></a><br>
-      <sub><b>Settings: AI features (optional, off by default)</b></sub>
-    </td>
-    <td align="center" valign="top" width="50%">
-      <a href="docs/screenshots/shortcuts.png"><img src="docs/screenshots/shortcuts.png" alt="Keyboard shortcuts window" width="100%"></a><br>
+      <a href="assets/shortcuts.png"><img src="assets/shortcuts.png" alt="Keyboard shortcuts window" width="100%"></a><br>
       <sub><b>Keyboard shortcuts: press <kbd>?</kbd> anywhere</b></sub>
     </td>
   </tr>
@@ -118,7 +127,7 @@ Status: actively developed (see `context/foundation/roadmap.md` and `context/fou
 
 Click a picture for the full size.
 
-The screenshots are regenerated with `uv run python scripts/screenshots.py` (temporary database, demo data and a local model stub; needs `uv run playwright install chromium` once).
+The screenshots, used here and on the project page (`assets/`), are regenerated with `uv run python scripts/screenshots.py` (temporary database, demo data and a local model stub; needs `uv run playwright install chromium` once).
 
 ## Stack
 
@@ -141,8 +150,8 @@ cookie. Your notes, tags and search are not translated and work the same in both
 ## Settings
 
 The **Settings** page (`/settings`, from the side panel) has Appearance (theme, language, reading text size and
-width, default list order, show note ids, a collapsible side panel, and with AI on: block the page during AI work and show related notes), Study mode (with AI on: switch it on or off, questions per batch), Categories and Tags (search, rename, merge, delete), Trash (how many days a deleted note stays there), Backup (export and import),
-Keyboard shortcuts (the same list opens anywhere with `?`; `T` flips the theme), a Danger zone (clear all data) and About (version, counts, database size and path). Preferences are stored on the server (`GET`/`PUT /api/settings`),
+width, default list order, show note ids, a collapsible side panel), AI features (on/off; while on, the connection and models, and once configured: block the page during AI work and show related notes), Study mode (with AI on: switch it on or off, questions per batch), Categories and Tags (search, rename, merge, delete), Trash (how many days a deleted note stays there), Backup (export and import),
+Keyboard shortcuts (the same list opens anywhere with `?`; `T` flips the theme), a Danger zone (clear all data) and About (version, whether AI is on and through which connection, counts, database size and path). Preferences are stored on the server (`GET`/`PUT /api/settings`),
 so they follow you between browsers; the language is a cookie.
 
 ## Note ids
@@ -174,7 +183,7 @@ can be deleted).
 - **Related notes:** under an open note, the five notes closest in meaning: the first two, the other three after **Show more**.
   A click opens that note and leaves your search, filters and list as they are (the list scrolls to its tile when it is there). They
   come from the vectors already stored for the chat (the mean of the note's chunks against everyone else's), so it makes **no model
-  call**. It can be switched off in Settings → Appearance (on by default). It shows once the note is in the index (a question in the
+  call**. It can be switched off in Settings → AI features (on by default). It shows once the note is in the index (a question in the
   chat or **Build index** in Settings) and its text has not changed since; until then the section is hidden.
 - **Summarize:** one click writes a short summary and key points above the note. It is kept next to the note (the note itself is
   never changed) and marked as outdated once you edit the note.
@@ -203,14 +212,24 @@ can be deleted).
 
 **Set up:** Settings → AI features: switch it on, pick a connection, a model (writes text: chat answers, translations, summaries, import) for the chat, an embedding model (finds notes by meaning) and, for images and scanned PDFs, a vision model (reads the text on a picture). **OpenRouter** needs `OPENROUTER_API_KEY` in `.env`
 (the key is never stored in settings and never returned by the API); **Local** points at an OpenAI-compatible server,
-e.g. Ollama at `localhost:11434/v1` (when Compass runs in Docker, use `host.docker.internal:11434/v1`; `ollama pull nomic-embed-text` for embeddings). The page shows what is still missing and whether the note text leaves your machine
-(it does with OpenRouter and with any non-local address).
+e.g. Ollama or LM Studio. The page shows what is still missing and whether the note text leaves your machine
+(it does with OpenRouter, with an address on another computer and with Ollama's `-cloud` / `:cloud` models).
+
+**With Ollama:**
+
+- Address: `localhost:11434/v1`, or `host.docker.internal:11434/v1` when Compass runs in Docker. The `/v1` is needed.
+- Pull the models first, for example `ollama pull qwen3.5:9b` (chat and images) and `ollama pull bge-m3` (embeddings).
+- **Model thinking** (Settings, local only) is off by default. It can help with hard questions but is much slower;
+  if answers take too long or fail, keep it off.
+- Raise Ollama's context length (for example to 8192, in the Ollama app or with `OLLAMA_CONTEXT_LENGTH`): the chat sends up to
+  12,000 characters of notes. It is a setting of Ollama, Compass cannot change it.
+- After changing the embedding model, build the chat index again (Settings → Chat index).
 
 </td></tr></table>
 
 ## How the AI works
 
-Compass talks to one **OpenAI-compatible API** (`/chat/completions` and `/embeddings`), either OpenRouter or a local server. It uses only the Python standard library for the model calls (`urllib`): no SDK, no vector database, no numpy. The one extra library is `pypdf` (with Pillow), which reads PDFs. The API key lives only in the server's environment; it is never stored in settings and never returned by the API. A failing provider shows a clear message (not enabled, not configured, timeout, provider error) and never breaks the app or changes your notes.
+Compass talks to one **OpenAI-compatible API** (`/chat/completions` and `/embeddings`), either OpenRouter or a local server. What differs between the two is one file each in `ai/llm/`. It uses only the Python standard library for the model calls (`urllib`): no SDK, no vector database, no numpy. The one extra library is `pypdf` (with Pillow), which reads PDFs. The API key lives only in the server's environment; it is never stored in settings and never returned by the API. A failing provider shows a clear message (not enabled, not configured, timeout, provider error) and never breaks the app or changes your notes.
 
 Translate and summarize are a single model call on one note. **Study questions** are one call per note (a JSON array, at most 8 questions, options shuffled by the server); translating a question is one call too. **Import** reads a file into text blocks (Word and text files by their own parsers, a PDF with `pypdf`, an image or a scanned PDF page through the vision model), cuts them into parts of about 8,000 characters, and asks the model to write self-contained Markdown notes with a category and tags chosen from the existing ones first (parts run side by side and each note is streamed to the review screen as soon as it is written); a second call per part lists what the notes missed. Nothing is saved until you confirm.
 
@@ -329,7 +348,7 @@ after you confirm. Nothing is skipped and importing the same file twice gives th
 
 ## Demo data
 
-`demo/compass-demo.json` is an export file with 54 sample notes in 13 categories, in Polish and English (see
+`demo/compass-demo.json` is an export file with 39 sample notes in 12 categories, in English (see
 `demo/README.md`). Load it with Settings → Backup → Import; it replaces everything, so export first if you have notes.
 
 ## Run with Docker

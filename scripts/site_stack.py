@@ -1,4 +1,4 @@
-"""Compass in Docker on a throwaway stack with demo data, for the portfolio page's screenshots and video.
+"""Compass in Docker on a throwaway stack with demo data, for the demo video.
 
 Own compose project (own volume, own port), settings from .env.example, never the user's .env or data.
 The AI answers come from the scripted model of scripts/screenshots.py, which runs on the host; a small relay

@@ -1,7 +1,10 @@
+import json
+
 import pytest
 from fastapi.testclient import TestClient
 
 from compass import ai
+from compass.ai import llm
 
 KEY = "sk-secret-123"
 
@@ -16,6 +19,7 @@ def s(**kw: object) -> dict[str, object]:
         "ai_embed_model_openrouter": "",
         "ai_embed_model_local": "",
         "ai_vision_model_openrouter": "",
+        "ai_thinking_local": False,
         "ai_vision_model_local": "",
     }
     return {**base, **kw}
@@ -111,3 +115,30 @@ def test_ollama_cloud_models_leave_the_machine(key: str, name: str) -> None:
     # Ollama on localhost forwards these to its own servers
     settings = s(ai_connection="local", ai_address="localhost:11434/v1", **{key: name})
     assert ai.status(settings)["leaves_machine"] is True
+
+
+@pytest.mark.parametrize(
+    ("connection", "effort"), [("local", "none"), ("openrouter", None)]
+)
+def test_thinking_is_switched_off_for_local_models(
+    connection: str, effort: str | None
+) -> None:
+    # a local "thinking" model takes minutes per answer on a laptop
+    settings = s(ai_connection=connection, ai_address="localhost:11434/v1")
+    sent = ai._request(settings, []).data
+    assert isinstance(sent, bytes)
+    assert json.loads(sent).get("reasoning_effort") == effort
+
+
+def test_thinking_switched_on_leaves_the_model_default_and_waits_longer() -> None:
+    settings = s(
+        ai_connection="local",
+        ai_address="localhost:11434/v1",
+        ai_thinking_local=True,
+    )
+    sent = ai._request(settings, []).data
+    assert isinstance(sent, bytes)
+    assert "reasoning_effort" not in json.loads(sent)
+    assert llm.provider(settings).timeout(settings, 60) == 600
+    off = {**settings, "ai_thinking_local": False}
+    assert llm.provider(off).timeout(off, 60) == 60

@@ -29,6 +29,7 @@ DEFAULTS = {
     "ai_embed_model_local": "",
     "ai_vision_model_openrouter": "",
     "ai_vision_model_local": "",
+    "ai_thinking_local": False,
 }
 
 
@@ -77,6 +78,7 @@ def test_partial_update_changes_only_the_given_keys_and_persists(
         ("ai_embed_model_local", ["", "nomic-embed-text"]),
         ("ai_vision_model_openrouter", ["", "google/gemini-3.1-flash-lite"]),
         ("ai_vision_model_local", ["", "llava"]),
+        ("ai_thinking_local", [True, False]),
     ],
 )
 def test_every_valid_value_is_accepted(

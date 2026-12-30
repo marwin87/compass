@@ -29,6 +29,7 @@ DEFAULT_SETTINGS = {
     "ai_connection": "openrouter",
     "ai_address": "",
     "ai_model_local": "",
+    "ai_thinking_local": False,
 }
 
 

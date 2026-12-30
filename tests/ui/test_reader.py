@@ -357,11 +357,11 @@ def test_the_demo_markdown_notes_show_what_the_reader_can_do() -> None:
         )
     )
     by_title = {n["title"]: n["body"] for n in demo["notes"]}
-    guide = js("mdParse(A)", by_title["Przewodnik: Markdown w Compass"])
+    guide = js("mdParse(A)", by_title["Markdown guide in Compass"])
     kinds = {b["kind"] for b in guide if b["t"] == "callout"}
     assert kinds == {"info", "tip", "warning", "important", "success", "note"}
     assert {"table", "code", "hr", "quote", "ul", "ol"} <= {b["t"] for b in guide}
-    long_note = js("mdParse(A)", by_title["B-drzewo od środka (długa notatka)"])
+    long_note = js("mdParse(A)", by_title["B-trees from the inside (a long note)"])
     assert (
         sum(1 for b in long_note if b["t"] == "h" and b["level"] in (2, 3)) >= 3
     )  # gets a table of contents

@@ -81,6 +81,16 @@ body {
     font-weight: 600;
 }
 
+.snav nav a[data-sec="ai"] .ic {
+    color: color-mix(in srgb, var(--ai1), var(--ai2));
+}
+.snav nav a[data-sec="ai"] .lbl {
+    background: linear-gradient(135deg, var(--ai1), var(--ai2));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    font-weight: 600;
+}
 .snav nav a .ic {
     color: var(--accent-light);
 }
@@ -153,6 +163,10 @@ body {
     box-shadow: var(--shadow);
 }
 
+.scard + .scard {
+    margin-top: 14px;
+}
+
 .srow {
     display: flex;
     justify-content: space-between;
@@ -162,6 +176,7 @@ body {
     border-bottom: 1px solid var(--line);
 }
 
+.srow:has(+ #ai-config[hidden]),
 .srow:last-child {
     border-bottom: 0;
 }

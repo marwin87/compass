@@ -132,6 +132,7 @@ def _request(
     payload: dict[str, object] = {
         "model": model_name or model(s),
         "messages": messages,
+        **llm.provider(s).chat_options(s),
     }
     if stream:
         payload["stream"] = True
@@ -174,7 +175,8 @@ def _complete(
     with (
         _mapped(),
         urllib.request.urlopen(
-            _request(s, messages, model_name=model_name), timeout=timeout or TIMEOUT
+            _request(s, messages, model_name=model_name),
+            timeout=llm.provider(s).timeout(s, timeout or TIMEOUT),
         ) as response,
     ):
         answer = json.load(response)["choices"][0]["message"]["content"]
@@ -203,7 +205,8 @@ def stream_messages(
     with (
         _mapped(),
         urllib.request.urlopen(
-            _request(s, messages, True), timeout=timeout or TIMEOUT
+            _request(s, messages, True),
+            timeout=llm.provider(s).timeout(s, timeout or TIMEOUT),
         ) as response,
     ):
         for raw in response:

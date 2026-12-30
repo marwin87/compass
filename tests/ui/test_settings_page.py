@@ -12,10 +12,10 @@ SECTIONS = (
     "appearance",
     "categories",
     "tags",
+    "ai",
     "load",
     "study",
     "shortcuts",
-    "ai",
     "trash",
     "backup",
     "danger",
@@ -253,14 +253,24 @@ def test_the_settings_page_has_a_logout_button(authed: TestClient, lang: str) ->
 
 
 @pytest.mark.parametrize("lang", LANGS)
-def test_the_block_page_setting_is_an_ai_row_in_appearance(
+def test_the_ai_behaviour_settings_are_a_card_of_the_ai_section(
     authed: TestClient, lang: str
 ) -> None:
     authed.cookies.set("lang", lang)
     page = authed.get("/settings").text
+    section = page.split('id="ai"')[1].split("</section>")[0]
+    card = section.split('id="ai-behaviour" data-ai hidden')[1]
+    assert 'id="ctl-ai-block"' in card and 'id="ctl-related"' in card
+    assert STRINGS[lang]["set_ai_block"] in card
     appearance = page.split('id="appearance"')[1].split("</section>")[0]
-    row = appearance.split('id="ctl-ai-block"')[0].rsplit('<div class="srow"', 1)[1]
-    assert "data-ai hidden" in row and STRINGS[lang]["set_ai_block"] in row
+    assert "data-ai" not in appearance
+
+
+def test_the_connection_is_hidden_while_ai_is_off(authed: TestClient) -> None:
+    page = authed.get("/settings").text
+    config = page.split('id="ai-config" hidden')[1]
+    assert page.index('id="ctl-ai-on"') < page.index('id="ai-config"')
+    assert 'id="ctl-ai-conn"' in config and 'id="ai-status"' in config
 
 
 def test_the_shared_script_has_the_ai_blocking_rule(authed: TestClient) -> None:

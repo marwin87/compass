@@ -133,50 +133,66 @@ dialog{margin:auto;border:0;background:none;max-width:96vw;max-height:94vh}dialo
 
 <script>
 const t = (en, pl) => `<span lang="en">${en}</span><span lang="pl">${pl}</span>`;
-const shot = (n, en, pl) => `<button class="shot"><img loading="lazy" data-shot="${n}" src="assets/${n}-dark.png" alt="${en}"></button>`;
+const shot = (n, en, pl) => `<button class="shot"><img loading="lazy" src="assets/${n}.png" alt="${en}"></button>`;
 const NOTES = [
- {id:"compass", cat:"start", icon:"compass", tags:["self-hosted","fastapi","ollama"], title:["Your notes, ready to answer.","Twoje notatki, gotowe odpowiadać."],
-  sum:["What Compass is, in 30 seconds.","Czym jest Compass, w 30 sekund."],
-  body:`<p>${t("Compass is a self-hosted knowledge base for one person. Type a few letters to find a note, even with a typo, or ask a question and get an answer grounded in your own notes, with sources.","Compass to baza wiedzy dla jednej osoby, na własnym serwerze. Wpiszesz kilka liter i znajdziesz notatkę, nawet z literówką, albo zadasz pytanie i dostaniesz odpowiedź z własnych notatek, ze źródłami.")}</p>
-  <div class="callout">${t("<b>Your notes can stay on your machine.</b> Point Compass at a local model (Ollama, LM Studio) and chat, search by meaning, summaries, translation and image reading all run there: no note text goes to a cloud provider.","<b>Notatki mogą zostać na Twoim komputerze.</b> Wskaż Compassowi model lokalny (Ollama, LM Studio), a czat, wyszukiwanie po znaczeniu, streszczenia, tłumaczenia i czytanie obrazów będą działać na nim: treść notatek nie trafia do dostawcy w chmurze.")}</div>
+ {id:"compass", cat:"start", icon:"compass", tags:["self-hosted","fastapi","ollama"], title:["Your notes, ready to answer.","Twoje notatki, gotowe by odpowiadać."],
+  sum:["What Compass is, in 30 seconds.","Compass w 30 sekund."],
+  body:`<p>${t("Compass is a self-hosted knowledge base for one person. Type a few letters to find a note, even with a typo, or ask a question and get an answer grounded in your own notes, with sources.","Compass to osobista baza wiedzy na Twoim serwerze. Wystarczy kilka liter, aby znaleźć notatkę, nawet mimo literówki. Możesz też zadać pytanie i otrzymać odpowiedź opartą na własnych notatkach, z podanymi źródłami.")}</p>
+  <div class="callout">${t("<b>Your notes can stay on your machine.</b> Point Compass at a local model (Ollama, LM Studio) and chat, search by meaning, summaries, translation and image reading all run there: no note text goes to a cloud provider.","<b>Notatki mogą zostać u Ciebie.</b> Wskaż Compassowi model lokalny (Ollama, LM Studio), a to on obsłuży czat, wyszukiwanie znaczeniowe, streszczenia, tłumaczenia i odczyt obrazów. Treść notatek nie trafi wtedy do dostawcy w chmurze.")}</div>
   <div class="cta"><a class="btn primary" href="#demo">▶ ${t("Watch the demo","Zobacz demo")}</a><a class="btn" href="https://github.com/marwin87/compass">GitHub</a></div>`},
- {id:"demo", cat:"demo", icon:"play", tags:["demo"], title:["Ninety seconds with Compass","Compass w dziewięćdziesiąt sekund"],
-  sum:["Login, search, chat, study, themes.","Logowanie, szukanie, czat, nauka, motywy."],
+ {id:"demo", cat:"demo", icon:"play", tags:["demo"], title:["Compass in action","Compass w działaniu"],
+  sum:["Login, search, chat, study, themes.","Logowanie, wyszukiwanie, czat, nauka i motywy."],
   body:`<video class="player" controls preload="metadata" poster="assets/demo-poster.png" src="assets/compass-demo.mp4"></video>`},
+ {id:"ai", cat:"features", icon:"spark", tags:["ai","ollama","study","import"], title:["AI at the heart of Compass","AI w samym sercu Compassa"],
+  sum:["What the model does with your notes.","Co model robi z Twoimi notatkami."],
+  body:`<p>${t("Translation, related notes, hints and answers while you study, and whole files turned into notes. All of it works with a cloud model or a local one.","Tłumaczenie, powiązane notatki, podpowiedzi i odpowiedzi podczas nauki oraz całe pliki zamieniane w notatki. Wszystko działa z modelem w chmurze i z lokalnym.")}</p>
+  <h3>${t("Load a file, get notes","Wczytaj plik, dostaniesz notatki")}</h3>${shot("ai-import","Notes proposed from a file")}
+  <h3>${t("Translate a note","Przetłumacz notatkę")}</h3>${shot("ai-translate","A translated note")}
+  <h3>${t("Related notes","Powiązane notatki")}</h3>${shot("related-notes","Related notes under a note")}
+  <h3>${t("A hint, not the answer","Podpowiedź, nie odpowiedź")}</h3>${shot("study-hint","AI hint beside a question")}
+  <h3>${t("Ask about a question","Zapytaj o pytanie")}</h3>${shot("study-ask-ai","Asking the AI why an answer is right")}`},
  {id:"chat", cat:"features", icon:"chat", tags:["rag","ai"], title:["Chat with your notes","Czat z notatkami"],
-  sum:["Answers only from your notes, with cited sources.","Odpowiedzi tylko z notatek, ze źródłami."],
-  body:`<p>${t("The answer is written <b>only from your notes</b> and marks each statement with a number. The numbers match the sources list, and a click opens that note.","Odpowiedź powstaje <b>tylko z Twoich notatek</b>, a każde zdanie ma numer. Numery odpowiadają liście źródeł, kliknięcie otwiera notatkę.")}</p>${shot("chat","Chat answer with cited sources")}`},
- {id:"search", cat:"features", icon:"search", tags:["search","sqlite"], title:["Search that forgives","Wyszukiwanie, które wybacza"],
+  sum:["Answers only from your notes, with cited sources.","Odpowiedzi wyłącznie z notatek, ze wskazaniem źródeł."],
+  body:`<p>${t("The answer is written <b>only from your notes</b> and marks each statement with a number. The numbers match the sources list, and a click opens that note.","Odpowiedź powstaje <b>wyłącznie na podstawie Twoich notatek</b>, a jej zdania są opatrzone numerami. Numery odpowiadają pozycjom na liście źródeł, a kliknięcie otwiera notatkę.")}</p>${shot("ai-chat","Chat answer with cited sources")}`},
+ {id:"search", cat:"features", icon:"search", tags:["search","sqlite"], title:["Search that forgives","Wyszukiwanie, które wybacza błędy"],
   sum:["Typos and missing Polish letters are fine.","Literówki i brak polskich znaków nie przeszkadzają."],
-  body:`<p>${t("Results are ranked: exact tag, then title, then body. <b>“indkes”</b> still finds the index note, and <b>“zlozonosc”</b> finds “złożoność”.","Wyniki są szeregowane: dokładny tag, potem tytuł, potem treść. <b>„indkes”</b> nadal znajduje notatkę o indeksie, a <b>„zlozonosc”</b> znajduje „złożoność”.")}</p>${shot("search","Search forgiving a typo")}`},
+  body:`<p>${t("Results are ranked: exact tag, then title, then body. <b>“indxe”</b> still finds the index note, and <b>“zlozonosc”</b> finds “złożoność”.","Na początku listy są trafienia w tagach, potem w tytułach, na końcu w treści. Wpisane <b>„indxe”</b> nadal znajdzie notatkę o indeksie, a <b>„zlozonosc”</b> – słowo „złożoność”.")}</p>${shot("search","Search forgiving a typo")}`},
  {id:"study", cat:"features", icon:"book", tags:["ai","study"], title:["Study mode","Tryb nauki"],
-  sum:["Quiz yourself on your own notes.","Sprawdź się z własnych notatek."],
-  body:`<p>${t("Multiple-choice questions written from your notes, graded on the server, with progress per category, hints and the source note beside the question.","Pytania wielokrotnego wyboru z Twoich notatek, oceniane na serwerze, z postępem w kategoriach, podpowiedziami i notatką źródłową obok pytania.")}</p>${shot("study","Study mode overview")}`},
+  sum:["Quiz yourself on your own notes.","Sprawdź wiedzę z własnych notatek."],
+  body:`<p>${t("Multiple-choice questions written from your notes, graded on the server, with progress per category, hints and the source note beside the question.","Pytania wielokrotnego wyboru powstają z Twoich notatek i są oceniane na serwerze. Do tego postępy w kategoriach, podpowiedzi oraz notatka źródłowa obok pytania.")}</p>${shot("study-overview","Study mode overview")}`},
  {id:"summary", cat:"features", icon:"spark", tags:["ai","import"], title:["Summaries, translation, import","Streszczenia, tłumaczenia, import"],
-  sum:["The note itself is never changed.","Sama notatka się nie zmienia."],
-  body:`<p>${t("A summary above the note, a PL↔EN translation, and import of Word, PDF, text files and images into notes with a suggested category and tags.","Streszczenie nad notatką, tłumaczenie PL↔EN oraz import z Worda, PDF, plików tekstowych i obrazów do notatek z proponowaną kategorią i tagami.")}</p>${shot("summary","AI summary above a note")}
-  <div class="callout">${t("<b>AI is optional and off by default.</b> With AI off there are no AI controls at all. With a local model (Ollama, LM Studio) notes never leave the machine.","<b>AI jest opcjonalne i domyślnie wyłączone.</b> Bez AI w aplikacji nie ma żadnych jego kontrolek. Z modelem lokalnym (Ollama, LM Studio) notatki nie opuszczają komputera.")}</div>${shot("settings-ai","AI settings")}`},
- {id:"how", cat:"eng", icon:"code", tags:["fastapi","sqlite","docker","rag"], title:["How it’s built","Jak to jest zrobione"],
+  sum:["The note itself is never changed.","Sama notatka pozostaje bez zmian."],
+  body:`<p>${t("A summary above the note, a PL↔EN translation, and import of Word, PDF, text files and images into notes with a suggested category and tags.","Streszczenie nad notatką, tłumaczenie PL↔EN oraz import plików: Word, PDF, tekstowych i graficznych. Powstają z nich notatki z propozycją kategorii i tagów.")}</p>${shot("ai-summary","AI summary above a note")}
+  <div class="callout">${t("<b>AI works on your terms.</b> Switch it on in Settings and choose the model: a cloud one through OpenRouter, or a local one (Ollama, LM Studio) that keeps your notes on your machine. Without it, Compass is still a complete notes app.","<b>AI na Twoich zasadach.</b> Włączasz je w ustawieniach i wybierasz model: w chmurze (OpenRouter) albo lokalny (Ollama, LM Studio), dzięki któremu notatki zostają na Twoim komputerze. Bez AI Compass nadal jest pełnoprawną aplikacją do notatek.")}</div>${shot("ai-settings","AI settings")}`},
+ {id:"related", cat:"features", icon:"compass", tags:["ai","search"], title:["Related notes","Powiązane notatki"],
+  sum:["The closest notes, under the one you read.","Pokrewne treści pod czytaną notatką."],
+  body:`<p>${t("Under an open note Compass shows the five notes closest to it <b>in meaning</b>, not just in words. It compares vectors it has already stored, so no model is called and it costs nothing. It needs an embedding model and can be switched off.","Pod otwartą notatką Compass pokazuje pięć notatek najbliższych jej <b>znaczeniowo</b>, a nie tylko pod względem słów. Porównuje zapisane wcześniej wektory, więc nie wywołuje modelu i nic to nie kosztuje. Funkcja wymaga modelu osadzeń i można ją wyłączyć.")}</p>`},
+ {id:"local", cat:"features", icon:"zap", tags:["ai","ollama","self-hosted"], title:["AI on your own machine","AI na własnym komputerze"],
+  sum:["Ollama or LM Studio instead of a cloud.","Ollama lub LM Studio zamiast chmury."],
+  body:`<p>${t("Pick <b>Local</b> in Settings and give Compass the address of an OpenAI-compatible server such as Ollama or LM Studio. You choose the models: one writes, one finds notes by meaning, one reads images. The settings page tells you whether note text leaves your machine.","Wybierz w ustawieniach połączenie <b>Lokalny</b> i podaj adres serwera zgodnego z OpenAI, na przykład Ollamy lub LM Studio. Modele dobierasz samodzielnie: jeden pisze, drugi wyszukuje notatki według znaczenia, trzeci odczytuje obrazy. W ustawieniach widać też, czy treść notatek opuszcza komputer.")}</p>
+  <ul><li>${t("<b>Model thinking</b> is off by default, so a laptop answers quickly. Switch it on for harder questions if your machine can take it.","<b>Myślenie modelu</b> jest domyślnie wyłączone, dzięki czemu odpowiedzi pojawiają się szybciej, także na laptopie. Przy trudniejszych pytaniach możesz je włączyć, jeśli pozwala na to sprzęt.")}</li>
+  <li>${t("Ollama’s <b>-cloud</b> and <b>:cloud</b> models run on Ollama’s servers, not on yours. Compass says so.","Modele Ollamy z dopiskiem <b>-cloud</b> lub <b>:cloud</b> działają na jej serwerach, a nie u Ciebie. Compass o tym informuje.")}</li></ul>`},
+ {id:"how", cat:"eng", icon:"code", tags:["fastapi","sqlite","docker","rag"], title:["How it’s built","Jak to zbudowano"],
   sum:["One FastAPI app, one SQLite file.","Jedna aplikacja FastAPI, jeden plik SQLite."],
-  body:`<p>${t("Python 3.12, FastAPI, SQLite from the standard library, plain JavaScript without a build step. Docker, GitHub Actions with lint, type check, tests with a coverage gate and a container smoke test.","Python 3.12, FastAPI, SQLite z biblioteki standardowej, czysty JavaScript bez etapu budowania. Docker oraz GitHub Actions: lint, typy, testy z progiem pokrycia i test dymny kontenera.")}</p>
-  <h3>${t("A question, step by step","Pytanie krok po kroku")}</h3>
+  body:`<p>${t("Python 3.12, FastAPI, SQLite from the standard library, plain JavaScript without a build step. Docker, GitHub Actions with lint, type check, tests with a coverage gate and a container smoke test.","Python 3.12, FastAPI, SQLite z biblioteki standardowej i czysty JavaScript bez etapu budowania. Do tego Docker oraz GitHub Actions: lint, kontrola typów, testy z progiem pokrycia i test dymny kontenera.")}</p>
+  <h3>${t("A question, step by step","Droga pytania krok po kroku")}</h3>
   <div class="code">question ─┬─► embed ──► vector search (top 20 chunks) ─┐
           └─► keyword search ──────────────────────────┴─► rank fusion
                                                               │
    saved chat ◄── checked citations ◄── model (streamed) ◄── 8 notes</div>`},
  {id:"decisions", cat:"eng", icon:"zap", tags:["rag","sqlite"], title:["Three decisions","Trzy decyzje"],
-  sum:["What was left out, and why.","Czego tu nie ma i dlaczego."],
+  sum:["What was left out, and why.","Z czego zrezygnowano i dlaczego."],
   body:`<table><tr><th>${t("Decision","Decyzja")}</th><th>${t("Why","Dlaczego")}</th></tr>
-  <tr><td><b>${t("No vector database","Bez bazy wektorowej")}</b></td><td>${t("Vectors live in SQLite and are compared by brute force: enough for one person, nothing extra to run.","Wektory leżą w SQLite i są porównywane wprost: dla jednej osoby wystarcza, nic więcej nie trzeba uruchamiać.")}</td></tr>
-  <tr><td><b>${t("Hybrid retrieval","Wyszukiwanie hybrydowe")}</b></td><td>${t("Meaning and keyword results are merged by rank fusion, so chat works even before the index exists.","Wyniki znaczeniowe i słowne łączy rank fusion, więc czat działa także przed zbudowaniem indeksu.")}</td></tr>
-  <tr><td><b>${t("No model SDK","Bez SDK modeli")}</b></td><td>${t("One OpenAI-compatible API called with the standard library, so a hosted and a local model are the same code.","Jedno API zgodne z OpenAI wywoływane biblioteką standardową, więc model w chmurze i lokalny to ten sam kod.")}</td></tr></table>`},
+  <tr><td><b>${t("No vector database","Bez bazy wektorowej")}</b></td><td>${t("Vectors live in SQLite and are compared by brute force: enough for one person, nothing extra to run.","Wektory są przechowywane w SQLite i porównywane jeden po drugim. Jednej osobie to wystarcza i nie trzeba uruchamiać niczego więcej.")}</td></tr>
+  <tr><td><b>${t("Hybrid retrieval","Wyszukiwanie hybrydowe")}</b></td><td>${t("Meaning and keyword results are merged by rank fusion, so chat works even before the index exists.","Wyniki wyszukiwania znaczeniowego i słownego łączy metoda rank fusion, dlatego czat działa nawet przed zbudowaniem indeksu.")}</td></tr>
+  <tr><td><b>${t("No model SDK","Bez SDK modeli")}</b></td><td>${t("One OpenAI-compatible API called with the standard library, so a hosted and a local model are the same code.","Jedno API zgodne z OpenAI, wywoływane za pomocą biblioteki standardowej, więc model w chmurze i model lokalny obsługuje ten sam kod.")}</td></tr></table>`},
 ];
 const CATS = [["all","All","Wszystko"],["start","Overview","Przegląd"],["demo","Demo","Demo"],["features","Features","Funkcje"],["eng","Engineering","Inżynieria"]];
 const catName = c => t(...CATS.find(x => x[0] === c).slice(1));
 const ASKS = [
- {q:["What does this app do?","Co robi ta aplikacja?"], a:["It keeps one person’s notes and finds them fast, even with typos [1]. With AI on, it answers questions only from those notes and cites them [2].","Trzyma notatki jednej osoby i szybko je znajduje, także mimo literówek [1]. Z włączonym AI odpowiada tylko na ich podstawie i podaje źródła [2]."], src:["search","chat"]},
- {q:["Where do my notes go?","Dokąd trafiają moje notatki?"], a:["They stay in one SQLite file on your server [1]. AI is off by default, and with a local model note text never leaves the machine [2].","Zostają w jednym pliku SQLite na Twoim serwerze [1]. AI jest domyślnie wyłączone, a z modelem lokalnym treść nie opuszcza komputera [2]."], src:["how","summary"]},
- {q:["How was it tested?","Jak to jest testowane?"], a:["Over 740 automated tests and 117 browser tests run locally [1]. CI adds lint, type checks, a coverage gate and a Docker smoke test [2].","Ponad 740 testów automatycznych i 117 testów w przeglądarce uruchamianych lokalnie [1]. CI dodaje lint, typy, próg pokrycia i test dymny Dockera [2]."], src:["compass","how"]},
+ {q:["What does this app do?","Co robi ta aplikacja?"], a:["It keeps one person’s notes and finds them fast, even with typos [1]. With AI on, it answers questions only from those notes and cites them [2].","Przechowuje notatki jednej osoby i szybko je znajduje, także mimo literówek [1]. Po włączeniu AI odpowiada wyłącznie na ich podstawie i podaje źródła [2]."], src:["search","chat"]},
+ {q:["Where do my notes go?","Dokąd trafiają moje notatki?"], a:["They stay in one SQLite file on your server [1]. AI is off by default, and with a local model note text never leaves the machine [2].","Zostają w jednym pliku SQLite na Twoim serwerze [1]. AI jest domyślnie wyłączone, a przy modelu lokalnym treść notatek nie opuszcza komputera [2]."], src:["how","summary"]},
+ {q:["How was it tested?","Jak przetestowano aplikację?"], a:["Over 740 automated tests and 117 browser tests run locally [1]. CI adds lint, type checks, a coverage gate and a Docker smoke test [2].","Ma ponad 740 testów automatycznych oraz 117 testów przeglądarkowych uruchamianych lokalnie [1]. W CI dochodzą lint, kontrola typów, próg pokrycia i test dymny Dockera [2]."], src:["compass","how"]},
 ];
 const I = {compass:'<circle cx="12" cy="12" r="10"/><polygon points="16.2 7.8 14.1 14.1 7.8 16.2 9.9 9.9"/>',play:'<polygon points="6 4 20 12 6 20"/>',chat:'<path d="M21 12a8 8 0 0 1-12 7l-6 2 2-5.5A8 8 0 1 1 21 12z"/>',search:'<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',book:'<path d="M12 7v13M3 5h5a4 4 0 0 1 4 2 4 4 0 0 1 4-2h5v14h-5a4 4 0 0 0-4 2 4 4 0 0 0-4-2H3z"/>',spark:'<path d="M12 3l2 6 6 3-6 2-2 7-2-7-6-2 6-3z"/>',code:'<path d="m8 8-5 4 5 4M16 8l5 4-5 4"/>',zap:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',moon:'<path d="M20 14A8.5 8.5 0 0 1 10 4a8.5 8.5 0 1 0 10 10z"/>'};
 const icon = n => `<svg viewBox="0 0 24 24">${I[n]}</svg>`;
@@ -226,7 +242,6 @@ function setLang(l) {
 function toggleTheme() {
   const th = root.dataset.theme === "dark" ? "light" : "dark";
   root.dataset.theme = localStorage.theme = th;
-  $$("img[data-shot]").forEach(i => i.src = `assets/${i.dataset.shot}-${th}.png`);
 }
 function ask(x) {
   const l = root.dataset.l === "pl" ? 1 : 0, log = $("#log");
@@ -248,7 +263,7 @@ ASKS.forEach(x => {
   b.onclick = () => ask(x);
   $("#qs").append(b);
 });
-$("#qs").insertAdjacentHTML("beforeend", `<small>${t("Prepared answers for this page, not a live model.", "Przygotowane odpowiedzi na potrzeby strony, nie żywy model.")}</small>`);
+$("#qs").insertAdjacentHTML("beforeend", `<small>${t("Prepared answers for this page, not a live model.", "To przygotowane wcześniej odpowiedzi, a nie działający model.")}</small>`);
 
 document.addEventListener("click", e => {
   const link = e.target.closest('a[href^="#"]');

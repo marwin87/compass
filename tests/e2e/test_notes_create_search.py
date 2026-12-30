@@ -27,7 +27,7 @@ def test_a_new_note_appears_selected_with_its_tags_category_and_counts(
     detail = app.locator("#detail")
     expect(detail).to_contain_text("mleko i chleb")
     expect(detail.get_by_role("button", name="#listy")).to_be_visible()
-    expect(detail.get_by_text("Dom", exact=True)).to_be_visible()
+    expect(detail.get_by_text(re.compile(r"^Dom#\d+$"))).to_be_visible()
     expect(
         app.locator("#tagbar").get_by_role("button", name=re.compile(r"#listy\s*1"))
     ).to_be_visible()

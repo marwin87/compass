@@ -1,8 +1,8 @@
-"""Records the silent, captioned demo video of the portfolio page (1280x800, H.264) into assets/.
+"""Records the silent, captioned demo video of the portfolio page (1728x1200, H.264) into assets/.
 
     uv run --with imageio-ffmpeg python scripts/demo_video.py
 
-Same throwaway Docker stack and demo data as scripts/site_screenshots.py; AI replies come from the
+Same throwaway Docker stack and demo data as the screenshots; AI replies come from the
 scripted model. To show another feature, edit film(). Afterwards look at build/demo/sheet.jpg (one
 frame every 8 s), then watch the video. A failed run leaves build/demo/fail.png.
 """
@@ -17,7 +17,7 @@ import screenshots as s
 from playwright.sync_api import Locator, Page, ViewportSize, expect, sync_playwright
 from site_stack import PASSWORD, ROOT, stack
 
-SIZE: ViewportSize = {"width": 1280, "height": 800}
+SIZE: ViewportSize = {"width": 1728, "height": 1200}
 SHEET_DIR = ROOT / "build" / "demo"
 OUT = ROOT / "assets" / "compass-demo.mp4"
 POSTER = ROOT / "assets" / "demo-poster.png"
@@ -28,7 +28,7 @@ OVERLAY = """document.addEventListener('DOMContentLoaded', () => {
   const st = document.createElement('style');
   st.textContent = `
    #cur{position:fixed;z-index:999999;width:18px;height:18px;margin:-9px;border-radius:50%;background:#765bffaa;border:2px solid #fff;box-shadow:0 0 8px #000a;pointer-events:none;left:-50px;top:-50px}
-   #cap{position:fixed;z-index:999999;left:50%;bottom:22px;transform:translateX(-50%);background:#fff;color:#16182a;font:600 19px system-ui;padding:11px 22px;border-radius:999px;box-shadow:0 8px 30px #0008;pointer-events:none;white-space:nowrap}
+   #cap{position:fixed;z-index:999999;left:50%;bottom:22px;transform:translateX(-50%);background:#fff;color:#16182a;font:600 24px system-ui;padding:13px 28px;border-radius:999px;box-shadow:0 8px 30px #0008;pointer-events:none;white-space:nowrap}
    #cap:empty{display:none}
    #title{position:fixed;inset:0;z-index:999998;display:grid;place-content:center;text-align:center;background:linear-gradient(120deg,#191a38,#262661 55%,#5a47c4);color:#fff;font:600 26px system-ui}
    #title b{display:block;font-size:76px;letter-spacing:-.03em;margin-bottom:12px}`;
@@ -102,20 +102,26 @@ def film(page: Page) -> None:
     page.wait_for_url(re.compile(r"/$"))
 
     caption(page, "Notes with categories, tags and Markdown", 1)
-    click(page, note(page, "Cheatsheet: Git i Docker"))
+    click(page, note(page, "Cheatsheet: Git and Docker"))
     page.mouse.move(900, 500, steps=15)
     scroll(page, 500)
     wait(page, 1.5)
     scroll(page, -500)
 
     search = page.get_by_placeholder("Search…")
-    caption(page, "Search forgives typos: “indkes” finds “Indeks”", 0.5)
-    type_in(page, search, "indkes")
+    caption(page, "Search forgives typos: “indxe” finds “index”", 0.5)
+    type_in(page, search, "indxe")
     expect(page.locator("#results").get_by_role("button").first).to_contain_text(
-        "Indeks"
+        "index"
     )
     click(page, page.locator("#results").get_by_role("button").first)
-    wait(page, 2)
+    wait(page, 1.5)
+    caption(page, "Related notes, found by meaning", 0.5)
+    expect(detail.get_by_text("Related notes", exact=True)).to_be_visible()
+    page.mouse.move(900, 500, steps=15)
+    scroll(page, 600)
+    wait(page, 2.5)
+    scroll(page, -600)
     search.fill("")
 
     caption(page, "Writing a new note", 0.5)
@@ -144,15 +150,15 @@ def film(page: Page) -> None:
     wait(page, 4)
 
     caption(page, "AI summary above a long note", 0.5)
-    click(page, note(page, "B-drzewo od środka (długa notatka)"))
+    click(page, note(page, "B-trees from the inside (a long note)"))
     click(page, detail.get_by_role("button", name="Summarize", exact=True))
-    expect(detail.get_by_role("heading", name="Najważniejsze punkty")).to_be_visible()
+    expect(detail.get_by_role("heading", name="Key points")).to_be_visible()
     wait(page, 3.5)
 
     caption(page, "Translation PL ↔ EN, the note stays unchanged", 0.5)
-    click(page, note(page, "Plan treningowy na 4 tygodnie"))
-    click(page, detail.get_by_role("button", name="Translate PL→EN"))
-    expect(detail.get_by_role("heading", name="Week 1–2")).to_be_visible()
+    click(page, note(page, "4-week training plan"))
+    click(page, detail.get_by_role("button", name="Translate EN→PL"))
+    expect(detail.get_by_role("heading", name="Tydzień 1 i 2")).to_be_visible()
     wait(page, 3)
 
     caption(page, "Study mode: quiz yourself on your own notes", 0.5)
@@ -161,7 +167,7 @@ def film(page: Page) -> None:
     wait(page, 2)
     click(
         page,
-        page.locator("#studynav").get_by_role("button", name=re.compile("Bazy danych")),
+        page.locator("#studynav").get_by_role("button", name=re.compile("Databases")),
     )
     click(page, page.get_by_role("button", name=re.compile("^Continue")).first)
     expect(page.get_by_role("button", name="Check")).to_be_visible()
@@ -182,11 +188,17 @@ def film(page: Page) -> None:
     click(page, page.get_by_role("link", name="Settings"))
     caption(page, "AI is optional: a cloud model or a local one", 1)
     click(page, page.get_by_role("link", name="AI features"))
-    wait(page, 3.5)
+    wait(page, 3)
+    caption(page, "With a local model your notes stay on your machine", 0.5)
+    page.mouse.move(700, 500, steps=15)
+    scroll(page, 500)
+    wait(page, 2.5)
+    scroll(page, 500)
+    wait(page, 2)
 
     caption(page, "", 0)
     click(page, page.get_by_role("link", name="Back to notes"))
-    click(page, note(page, "Cheatsheet: Git i Docker"))
+    click(page, note(page, "Cheatsheet: Git and Docker"))
     caption(page, "Light and dark theme: press T", 1)
     page.keyboard.press("t")
     wait(page, 3)

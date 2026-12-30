@@ -66,24 +66,6 @@
                     </div>
                     <div class="sctl" id="ctl-note-id"></div>
                 </div>
-                <div class="srow" data-ai hidden>
-                    <div>
-                        <div class="sname">[[set_ai_block]] <span class="aitag"><span class="ic" data-icon="spark"
-                                                                                      data-size="10"></span>AI</span>
-                        </div>
-                        <div class="sdesc">[[set_ai_block_desc]]</div>
-                    </div>
-                    <div class="sctl" id="ctl-ai-block"></div>
-                </div>
-                <div class="srow" data-ai hidden>
-                    <div>
-                        <div class="sname">[[set_related]] <span class="aitag"><span class="ic" data-icon="spark"
-                                                                                    data-size="10"></span>AI</span>
-                        </div>
-                        <div class="sdesc">[[set_related_desc]]</div>
-                    </div>
-                    <div class="sctl" id="ctl-related"></div>
-                </div>
             </div>
         </section>
         <section class="ssec" id="categories">
@@ -131,6 +113,92 @@
                 </div>
             </div>
         </section>
+        <section class="ssec" id="ai">
+            <h2>[[ai_h]]</h2>
+            <div class="scard aiframe">
+                <div class="srow">
+                    <div>
+                        <div class="sname">[[set_ai_enabled]]</div>
+                        <div class="sdesc">[[set_ai_enabled_desc]]</div>
+                    </div>
+                    <div class="sctl" id="ctl-ai-on"></div>
+                </div>
+                <div id="ai-config" hidden>
+                    <div class="srow">
+                        <div>
+                            <div class="sname">[[set_ai_connection]]</div>
+                            <div class="sdesc">[[set_ai_connection_desc]]</div>
+                        </div>
+                        <div class="sctl" id="ctl-ai-conn"></div>
+                    </div>
+                    <div class="srow" id="row-ai-addr">
+                        <div>
+                            <div class="sname">[[set_ai_address]]</div>
+                            <div class="sdesc">[[set_ai_address_desc]]</div>
+                        </div>
+                        <div class="sctl" id="ctl-ai-addr"></div>
+                    </div>
+                    <div class="srow">
+                        <div>
+                            <div class="sname">[[set_ai_model]]</div>
+                            <div class="sdesc">[[set_ai_model_desc]]</div>
+                        </div>
+                        <div class="sctl" id="ctl-ai-model"></div>
+                    </div>
+                    <div class="srow">
+                        <div>
+                            <div class="sname">[[set_ai_embed]]</div>
+                            <div class="sdesc">[[set_ai_embed_desc]]</div>
+                        </div>
+                        <div class="sctl" id="ctl-ai-embed"></div>
+                    </div>
+                    <div class="srow">
+                        <div>
+                            <div class="sname">[[set_ai_vision]]</div>
+                            <div class="sdesc">[[set_ai_vision_desc]]</div>
+                        </div>
+                        <div class="sctl" id="ctl-ai-vision"></div>
+                    </div>
+                    <div class="srow" id="row-ai-think">
+                        <div>
+                            <div class="sname">[[set_ai_think]]</div>
+                            <div class="sdesc">[[set_ai_think_desc]]</div>
+                        </div>
+                        <div class="sctl" id="ctl-ai-think"></div>
+                    </div>
+                    <div class="srow" id="row-ai-index" hidden>
+                        <div>
+                            <div class="sname">[[set_ai_index]]</div>
+                            <div class="sdesc">[[set_ai_index_desc]]</div>
+                            <div class="sdesc" id="ai-index-status" role="status"></div>
+                        </div>
+                        <div class="sctl" id="ctl-ai-index"></div>
+                    </div>
+                    <div class="srow">
+                        <div>
+                            <div class="sname">[[ai_status_h]]</div>
+                            <div class="sdesc" id="ai-status" role="status"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="scard aiframe" id="ai-behaviour" data-ai hidden>
+                <div class="srow">
+                    <div>
+                        <div class="sname">[[set_ai_block]]</div>
+                        <div class="sdesc">[[set_ai_block_desc]]</div>
+                    </div>
+                    <div class="sctl" id="ctl-ai-block"></div>
+                </div>
+                <div class="srow">
+                    <div>
+                        <div class="sname">[[set_related]]</div>
+                        <div class="sdesc">[[set_related_desc]]</div>
+                    </div>
+                    <div class="sctl" id="ctl-related"></div>
+                </div>
+            </div>
+        </section>
         <section class="ssec" id="load" data-ai hidden>
             <h2>[[load_h]] <span class="aitag"><span class="ic" data-icon="spark" data-size="10"></span>AI</span></h2>
             <div class="scard aiframe">
@@ -172,67 +240,6 @@
         <section class="ssec" id="shortcuts">
             <h2>[[settings_nav_shortcuts]]</h2>
             <div class="scard" id="shortcutlist"></div>
-        </section>
-        <section class="ssec" id="ai">
-            <h2>[[ai_h]]</h2>
-            <div class="scard aiframe">
-                <div class="srow">
-                    <div>
-                        <div class="sname">[[set_ai_enabled]]</div>
-                        <div class="sdesc">[[set_ai_enabled_desc]]</div>
-                    </div>
-                    <div class="sctl" id="ctl-ai-on"></div>
-                </div>
-                <div class="srow">
-                    <div>
-                        <div class="sname">[[set_ai_connection]]</div>
-                        <div class="sdesc">[[set_ai_connection_desc]]</div>
-                    </div>
-                    <div class="sctl" id="ctl-ai-conn"></div>
-                </div>
-                <div class="srow" id="row-ai-addr">
-                    <div>
-                        <div class="sname">[[set_ai_address]]</div>
-                        <div class="sdesc">[[set_ai_address_desc]]</div>
-                    </div>
-                    <div class="sctl" id="ctl-ai-addr"></div>
-                </div>
-                <div class="srow">
-                    <div>
-                        <div class="sname">[[set_ai_model]]</div>
-                        <div class="sdesc">[[set_ai_model_desc]]</div>
-                    </div>
-                    <div class="sctl" id="ctl-ai-model"></div>
-                </div>
-                <div class="srow">
-                    <div>
-                        <div class="sname">[[set_ai_embed]]</div>
-                        <div class="sdesc">[[set_ai_embed_desc]]</div>
-                    </div>
-                    <div class="sctl" id="ctl-ai-embed"></div>
-                </div>
-                <div class="srow">
-                    <div>
-                        <div class="sname">[[set_ai_vision]]</div>
-                        <div class="sdesc">[[set_ai_vision_desc]]</div>
-                    </div>
-                    <div class="sctl" id="ctl-ai-vision"></div>
-                </div>
-                <div class="srow" id="row-ai-index" hidden>
-                    <div>
-                        <div class="sname">[[set_ai_index]]</div>
-                        <div class="sdesc">[[set_ai_index_desc]]</div>
-                        <div class="sdesc" id="ai-index-status" role="status"></div>
-                    </div>
-                    <div class="sctl" id="ctl-ai-index"></div>
-                </div>
-                <div class="srow">
-                    <div>
-                        <div class="sname">[[ai_status_h]]</div>
-                        <div class="sdesc" id="ai-status" role="status"></div>
-                    </div>
-                </div>
-            </div>
         </section>
         <section class="ssec" id="trash">
             <h2>[[trash_h]]</h2>
