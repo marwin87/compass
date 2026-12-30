@@ -9,6 +9,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from compass import ai
+from compass.ai.llm import openrouter
 from compass.db import connect
 
 KEY = "sk-secret-123"
@@ -131,7 +132,7 @@ def test_openrouter_sends_the_key_and_never_returns_it(
     authed: TestClient, fake: Fake, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setenv("OPENROUTER_API_KEY", KEY)
-    monkeypatch.setattr(ai, "OPENROUTER_URL", fake.url)
+    monkeypatch.setattr(openrouter, "URL", fake.url)
     setup_ai(authed, fake, ai_connection="openrouter")
     r = authed.post(f"/api/notes/{add(authed)}/translate", params=EN)
     assert r.status_code == 200 and KEY not in r.text

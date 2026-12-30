@@ -53,6 +53,7 @@ def test_missing_values(
         ("openrouter", "", True),
         ("local", "http://localhost:11434/v1", False),
         ("local", "127.0.0.1:1234", False),
+        ("local", "http://host.docker.internal:11434/v1", False),
         ("local", "http://[::1]:8080/v1", False),
         ("local", "http://192.168.1.5:11434/v1", True),
         ("local", "https://llm.example.com/v1", True),
@@ -100,3 +101,13 @@ def test_each_connection_has_its_own_model(monkeypatch: pytest.MonkeyPatch) -> N
     assert ai.status(both)["missing"] == ["model"]  # OpenRouter has no model yet
     assert ai.status({**both, "ai_connection": "local"})["missing"] == []
     assert ai.model({**both, "ai_connection": "local"}) == "llama3"
+
+
+@pytest.mark.parametrize(
+    "key", ["ai_model_local", "ai_embed_model_local", "ai_vision_model_local"]
+)
+@pytest.mark.parametrize("name", ["gpt-oss:120b-cloud", "glm-4.6:cloud"])
+def test_ollama_cloud_models_leave_the_machine(key: str, name: str) -> None:
+    # Ollama on localhost forwards these to its own servers
+    settings = s(ai_connection="local", ai_address="localhost:11434/v1", **{key: name})
+    assert ai.status(settings)["leaves_machine"] is True

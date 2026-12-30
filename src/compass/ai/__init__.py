@@ -10,12 +10,9 @@ import urllib.error
 import urllib.request
 from collections.abc import Iterator
 from contextlib import contextmanager
-from urllib.parse import urlparse
 
-from compass import config
+from compass.ai import llm
 
-LOOPBACK = {"localhost", "127.0.0.1", "::1"}
-OPENROUTER_URL = "https://openrouter.ai/api/v1"
 TIMEOUT = 60  # seconds; a slow model must not hang a request forever
 
 LANGUAGES = {"en": "English", "pl": "Polish"}
@@ -90,22 +87,17 @@ READ = (
 
 def status(s: dict[str, object]) -> dict[str, object]:
     """Whether the chosen connection is configured, what is missing, and whether notes leave the machine."""
-    local = s["ai_connection"] == "local"
-    address = str(s["ai_address"]).strip()
-    missing: list[str] = []
-    if local and not address:
-        missing.append("address")
-    if not local and not config.ai_key():
-        missing.append("key")
+    provider = llm.provider(s)
+    missing = provider.missing(s)
     if not model(s):
         missing.append("model")
-    host = urlparse(address if "//" in address else f"//{address}").hostname or ""
+    used = [model(s), embed_model(s), vision_model(s)]
     return {
         "enabled": s["ai_enabled"],
         "connection": s["ai_connection"],
         "configured": not missing,
         "missing": missing,
-        "leaves_machine": not local or host not in LOOPBACK,
+        "leaves_machine": provider.leaves_machine(s, used),
         "embeddings": bool(embed_model(s)),
         "vision": bool(vision_model(s)),
     }
@@ -116,13 +108,6 @@ def vision_model(s: dict[str, object]) -> str:
     return str(s[f"ai_vision_model_{s['ai_connection']}"]).strip()
 
 
-def base_url(s: dict[str, object]) -> str:
-    if s["ai_connection"] != "local":
-        return OPENROUTER_URL
-    address = str(s["ai_address"]).strip().rstrip("/")
-    return address if "//" in address else f"http://{address}"
-
-
 Messages = list[
     dict[str, object]
 ]  # [{"role": "system" | "user" | "assistant", "content": text, or a list of text and image parts}]
@@ -131,12 +116,10 @@ Messages = list[
 def _post(
     s: dict[str, object], path: str, payload: dict[str, object]
 ) -> urllib.request.Request:
-    headers = {"Content-Type": "application/json"}
-    # The key belongs to OpenRouter only: a local address must never receive it.
-    if s["ai_connection"] != "local" and (key := config.ai_key()):
-        headers["Authorization"] = f"Bearer {key}"
+    provider = llm.provider(s)
+    headers = {"Content-Type": "application/json", **provider.headers()}
     return urllib.request.Request(
-        base_url(s) + path, json.dumps(payload).encode(), headers
+        provider.base_url(s) + path, json.dumps(payload).encode(), headers
     )
 
 

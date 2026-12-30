@@ -203,7 +203,7 @@ can be deleted).
 
 **Set up:** Settings → AI features: switch it on, pick a connection, a model (writes text: chat answers, translations, summaries, import) for the chat, an embedding model (finds notes by meaning) and, for images and scanned PDFs, a vision model (reads the text on a picture). **OpenRouter** needs `OPENROUTER_API_KEY` in `.env`
 (the key is never stored in settings and never returned by the API); **Local** points at an OpenAI-compatible server,
-e.g. Ollama at `localhost:11434/v1` (`ollama pull nomic-embed-text` for embeddings). The page shows what is still missing and whether the note text leaves your machine
+e.g. Ollama at `localhost:11434/v1` (when Compass runs in Docker, use `host.docker.internal:11434/v1`; `ollama pull nomic-embed-text` for embeddings). The page shows what is still missing and whether the note text leaves your machine
 (it does with OpenRouter and with any non-local address).
 
 </td></tr></table>

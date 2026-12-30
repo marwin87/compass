@@ -135,9 +135,10 @@ dialog{margin:auto;border:0;background:none;max-width:96vw;max-height:94vh}dialo
 const t = (en, pl) => `<span lang="en">${en}</span><span lang="pl">${pl}</span>`;
 const shot = (n, en, pl) => `<button class="shot"><img loading="lazy" data-shot="${n}" src="assets/${n}-dark.png" alt="${en}"></button>`;
 const NOTES = [
- {id:"compass", cat:"start", icon:"compass", tags:["self-hosted","fastapi"], title:["Your notes, ready to answer.","Twoje notatki, gotowe odpowiadać."],
+ {id:"compass", cat:"start", icon:"compass", tags:["self-hosted","fastapi","ollama"], title:["Your notes, ready to answer.","Twoje notatki, gotowe odpowiadać."],
   sum:["What Compass is, in 30 seconds.","Czym jest Compass, w 30 sekund."],
   body:`<p>${t("Compass is a self-hosted knowledge base for one person. Type a few letters to find a note, even with a typo, or ask a question and get an answer grounded in your own notes, with sources.","Compass to baza wiedzy dla jednej osoby, na własnym serwerze. Wpiszesz kilka liter i znajdziesz notatkę, nawet z literówką, albo zadasz pytanie i dostaniesz odpowiedź z własnych notatek, ze źródłami.")}</p>
+  <div class="callout">${t("<b>Your notes can stay on your machine.</b> Point Compass at a local model (Ollama, LM Studio) and chat, search by meaning, summaries, translation and image reading all run there: no note text goes to a cloud provider.","<b>Notatki mogą zostać na Twoim komputerze.</b> Wskaż Compassowi model lokalny (Ollama, LM Studio), a czat, wyszukiwanie po znaczeniu, streszczenia, tłumaczenia i czytanie obrazów będą działać na nim: treść notatek nie trafia do dostawcy w chmurze.")}</div>
   <div class="cta"><a class="btn primary" href="#demo">▶ ${t("Watch the demo","Zobacz demo")}</a><a class="btn" href="https://github.com/marwin87/compass">GitHub</a></div>`},
  {id:"demo", cat:"demo", icon:"play", tags:["demo"], title:["Ninety seconds with Compass","Compass w dziewięćdziesiąt sekund"],
   sum:["Login, search, chat, study, themes.","Logowanie, szukanie, czat, nauka, motywy."],

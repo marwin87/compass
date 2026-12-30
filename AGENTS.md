@@ -13,7 +13,7 @@
   `about.py`, `search.py` (text folding and fuzzy matching, used by `db.py` and the domain). `routes/`: one module per
   HTTP resource; `api.py` holds the limits and error maps the routes share. `notes/`: the notes domain (`__init__.py`
   is the notes themselves; `categories.py`, `tags.py`, `summaries.py`, `transfer.py` for export/import files).
-  `ai/`: everything that calls a model (`__init__.py` is the client; `chunks.py` the vector index, `retrieval.py`
+  `ai/`: everything that calls a model (`__init__.py` is the client; `llm/` one file per provider; `chunks.py` the vector index, `retrieval.py`
   the excerpts for a question, `chat.py` the saved conversations). `importing/`: file import (`importer.py`
   with the `docx.py`, `pdf.py` and `textfile.py` readers).
 - `src/compass/ui/`: everything the browser receives: pages (`page.py`, `settings_page.py`, `login.py`), shared
